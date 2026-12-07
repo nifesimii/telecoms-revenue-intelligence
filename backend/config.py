@@ -37,15 +37,20 @@ USE_SAMPLE_DATA: bool = os.getenv("USE_SAMPLE_DATA", "true").lower() == "true"
 # "simulated" (default) → read from backend/data/samples/payment_simulation.csv
 # "apdp"                → read from APDP Postgres normalized.partner_settlements
 # Anything else is treated as "simulated" for safety.
+# "fbb-preview" is the pre-rename dashboard name; keep it until the Render
+# service rename has deployed.
+_PREVIEW_SERVICE_NAMES = ("atlas", "fbb-preview")
+
+
 def _resolve_payment_source(requested: str, render_service_name: str) -> str:
     source = requested.lower()
     if source not in ("simulated", "apdp"):
         source = "simulated"
-    # fbb-preview is the deterministic GM environment. Render dashboard
+    # The atlas service (formerly fbb-preview) is the deterministic GM environment. Render dashboard
     # variables can drift from render.yaml, so enforce the preview contract at
     # the application boundary. A separately named Render service can still
     # opt into APDP for integration testing.
-    if render_service_name == "fbb-preview":
+    if render_service_name in _PREVIEW_SERVICE_NAMES:
         return "simulated"
     return source
 

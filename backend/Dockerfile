@@ -5,7 +5,7 @@
 # origin — see docs/DEPLOY.md.
 #
 # Build context is the REPO ROOT (so both backend/ and frontend/ are visible).
-#   docker build -f backend/Dockerfile -t fbb-preview .
+#   docker build -f backend/Dockerfile -t atlas .
 
 # ── Stage 1: build the frontend ─────────────────────────────────────────────
 FROM node:22-alpine AS frontend

@@ -22,7 +22,7 @@ too but the web service cold-starts after 15 min idle — not great for a demo.
 
 1. Render dashboard → **New** → **Blueprint**.
 2. Connect the GitHub repo. Render reads `render.yaml` and shows a plan:
-   - Web service `fbb-preview` (Docker, Frankfurt, Starter)
+   - Web service `atlas` (Docker, Frankfurt, Starter)
    - Postgres `fbb-audit-pg` (Basic-256mb, Frankfurt)
 3. Click **Apply**. Postgres provisions first (~1 min); the web service
    builds after (~4–6 min for the first Docker build).
@@ -62,18 +62,18 @@ Once the deploy shows **Live**:
 
 ```bash
 # Health probe — no auth required, confirms the process is up.
-curl -i https://fbb-preview.onrender.com/health
+curl -i https://atlas.eleadersnetwork.com/health
 # → 200 {"status":"ok","sample_data_mode":true,"payment_source":"simulated",...}
 # The Render preview intentionally matches localhost and reads the packaged
 # payment_simulation.csv fixture. Use PAYMENT_SOURCE=apdp only in a dedicated
 # APDP integration environment.
 
 # Every API route except sign-in answers 401 without a session cookie.
-curl -i https://fbb-preview.onrender.com/periods
+curl -i https://atlas.eleadersnetwork.com/periods
 ```
 
 The application also enforces `simulated` when Render identifies the service
-as `fbb-preview`. This guards against a stale dashboard-level
+as `atlas`. This guards against a stale dashboard-level
 `PAYMENT_SOURCE=apdp` override. Use a separately named service for APDP
 integration testing.
 
@@ -86,6 +86,35 @@ trails come back (proves the managed Postgres is wired end-to-end;
 
 Grab the Render URL, share with the GM alongside the credentials **out of
 band** (WhatsApp, not the same email as the URL).
+
+## Custom domain — atlas.eleadersnetwork.com
+
+Render custom domains are set in the dashboard, not in `render.yaml`.
+
+1. Dashboard → `atlas` → Settings → Custom Domains → **Add** →
+   `atlas.eleadersnetwork.com`.
+2. At the DNS provider for `eleadersnetwork.com`, add:
+
+   | Type  | Name    | Value                      |
+   |-------|---------|----------------------------|
+   | CNAME | `atlas` | `atlas.onrender.com` |
+
+   Use the exact target Render shows if it differs (a taken name gets a suffix, e.g. `atlas-x1y2.onrender.com`). Remove any existing A or
+   AAAA record on `atlas`, or verification fails.
+3. Back in Render, click **Verify**. Render issues the TLS certificate
+   automatically once DNS resolves.
+
+Do not point an A record for `atlas` at `23.106.45.100`: that sends visitors
+to that server instead of Render.
+
+**SPF** (only if `23.106.45.100` sends mail for the domain). Add at the same DNS
+provider; it does not affect the web app:
+
+| Type | Name                | Value                                          |
+|------|---------------------|------------------------------------------------|
+| TXT  | `eleadersnetwork.com` (root, `@`) | `v=spf1 +a +mx +ip4:23.106.45.100 ~all` |
+
+Keep a single SPF TXT record per name; merge into the existing one if present.
 
 ## Operations
 

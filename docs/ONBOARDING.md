@@ -15,7 +15,7 @@ Pair this with the slide deck at [`docs/FBB_Onboarding.pptx`](FBB_Onboarding.ppt
 - GitHub access to `nifesimii/telecoms-revenue-intelligence`
 - Anthropic API key (for the chat features — dev key from Nifesimi)
 - Read access to the deployed preview at
-  [fbb-preview.onrender.com](https://fbb-preview.onrender.com)
+  [atlas.eleadersnetwork.com](https://atlas.eleadersnetwork.com)
   (credentials from Nifesimi)
 - Local dev tools installed: **Python 3.12+**, **Node 20+/22+**, **Docker Desktop**
 - Slack workspace + join the FBB engineering channel

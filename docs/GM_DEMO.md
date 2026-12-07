@@ -1,7 +1,7 @@
 # Trade Partner Intelligence Platform — Demo Guide
 
 A short read-along for the preview at
-[https://fbb-preview.onrender.com](https://fbb-preview.onrender.com). Log
+[https://atlas.eleadersnetwork.com](https://atlas.eleadersnetwork.com). Log
 in with the credentials shared separately.
 
 > **Everything you see is fictional sample data.** No real MTN systems are
