@@ -1050,10 +1050,13 @@ Things that are deliberately incomplete, temporary, or non-obvious — don't
   closed locally, and a hosted deployment refuses to start. It is not a real
   user system: a production deployment needs enterprise identity and authz
   (flagged in `docs/PRODUCTION_READINESS_LEARNING_PLAN.md`).
-- **No CI linter; one known-flaky test.**
+- **Lint is correctness-only; one known-flaky test.**
   `test_inventory_agent.py::test_kb_inventory_rules_grounded` is a
   live-LLM test that occasionally emits "fraud" in a KB-forbidden
-  negation. GitHub Actions runs the non-eval suite only.
+  negation. GitHub Actions runs the non-eval suite only, plus `ruff check .`
+  (correctness rules only), `mypy` (a ratchet: modules still carrying errors
+  are listed under `ignore_errors` in `pyproject.toml`) and
+  `backend/tests/test_architecture.py`, which enforces the layering and SQL rules.
 - **`uv.lock` vs `requirements.txt`.** Both exist at the root/backend.
   The pinned `backend/requirements.txt` is the source of truth for
   installs; `uv.lock` is not currently the managed lockfile.

@@ -1,245 +1,115 @@
 # Trade Partner Intelligence Platform
-## Codex Instructions
 
-> See ARCHITECTURE.md for codebase structure and design decisions (onboarding
-> reference). See PROGRESS.md for current status and what's next.
+A finance intelligence platform that explains, validates and investigates FBB
+trade partner commissions. Finance and Revenue Assurance use it to show each
+dealer what MTN owes, explain the variance between a dealer's expected figure
+and MTN's calculated figure, and resolve disputes with evidence. FBB Operations
+uses it for partner performance.
 
-### Mission
-Build a finance intelligence platform that explains, validates,
-and investigates FBB trade partner commissions — so Finance and
-Revenue Assurance can clearly show each dealer what MTN owes them,
-explain the variance between the dealer's expected figure and
-MTN's calculated figure, and make commission dispute resolution
-a fast and evidence-based process.
+`CLAUDE.md` imports this file; edit it here only.
 
-### MVP Scope
-1. Activation commission explanation and validation
-2. ORSC revenue explanation and validation
-3. Dealer-level variance investigation
-4. Zero-commission root cause classification
+## Where things live
 
-### Out of Scope (MVP)
-- Commission recalculation (platform validates existing
-  calculations, does not replace fbb_commission.py)
-- Partner self-service / IMEI-level dealer portal
-- MoMo, VTU, Bonus programs
-- OCR, Contract extraction
-- Multi-agent systems
-- Notifications and alerts
-- Write-back to any production table
+Read these on demand, not up front.
 
-### MVP-to-Platform Scalability Foundation
+- `ARCHITECTURE.md`: structure and data flow. Read §7 "Known Rough Edges" before
+  "fixing" anything that looks odd.
+- `PROGRESS.md`: newest session on top. The first session is the current state.
+- `CONTEXT.md`: domain vocabulary. Use its terms; its `_Avoid_` lists are binding.
+- `docs/adr/`: decisions that constrain the design.
+- `backend/agent/tools.py`: the tool catalogue. `.env.example`: environment variables.
 
-- Inventory and Payment main tables use bounded collection responses; never
-  restore a bare unbounded-array UI path.
-- Maximum page size is 100. The backend owns search, filters, whitelisted
-  deterministic sorting, counts, and whole-filter-set aggregates.
-- Payment Exceptions and All Payments share `/payments`; do not add a duplicate
-  settlement read for a derived view.
+## Scope
+
+In scope: activation commission explanation and validation; ORSC revenue
+explanation and validation; dealer-level variance investigation; zero-commission
+root cause classification.
+
+The platform validates existing calculations. `fbb_commission.py` stays the
+calculator; commission recalculation is out of scope.
+
+Out of scope: partner self-service or an IMEI-level dealer portal; MoMo, VTU and
+Bonus programs; OCR and contract extraction; multi-agent systems; notifications
+and alerts; write-back to any production table; a vector store or embedding
+pipeline; dynamic SQL generation; ORSC continuity monitoring; the UDDM platform.
+Write endpoints exist only for the fictional Partner Sales simulation
+(`docs/adr/0002-partner-sales-two-logins.md`), which also bounds partner login
+and tenant isolation to its demonstration logins.
+
+## Layers
+
+`backend/tests/test_architecture.py` enforces the mechanical rules below. Run it
+after touching a layer; its failure message names the file and the fix.
+
+- `db/queries.py` is the home of all Presto SQL: parameterized with `%(name)s`,
+  SELECT only, filtered by `mon_period`, reading the `development` schema
+  (`fbb_comm_dev_act`, `fbb_comm_orsc`, `fbb_comm_inv_sales`, `usp_dimension`).
+  Other SQL homes are declared, with reasons, in the test's `SQL_HOMES`.
+- `agent/agent.py` owns the conversation loop and has no data-layer imports.
+  `agent/tool_executor.py` turns a tool call into a data-layer call and knows
+  nothing of Claude's API format. The Anthropic SDK is reached only through
+  `agent/inference.py`.
+- `agent/prompts.py` builds the system prompt from the knowledge base. Business
+  rules live in the KB; Python holds no copy of them.
+
+## Bounded collections
+
+- Inventory and Payment tables use bounded collection responses. Maximum page
+  size is 100. The backend owns search, filters, whitelisted deterministic
+  sorting, counts and whole-filter-set aggregates.
+- Payment Exceptions and All Payments share `/payments`; derive the second view
+  from the first read.
 - Expanded verification evidence loads per dealer-period on demand.
-- TanStack Query owns bounded page caching/deduplication; inactive Payment
-  sub-tabs must not be mounted.
-- Post-MVP: move page/count/aggregate work into native Presto/Postgres queries
-  after live query plans are measurable. Redis and cursor pagination require
-  evidence, not speculation.
+- TanStack Query owns page caching and deduplication; mount only the active
+  Payment sub-tab.
+- Native Presto/Postgres paging, Redis and cursor pagination wait for measured
+  live query plans.
 
-### Architecture
+## Knowledge base and answers
+
+The core KB (`backend/knowledge_base/fbb_commission_kb.md`) is injected whole
+into the system prompt; addenda under `knowledge_base/addenda/` are fetched on
+demand through `get_kb_section`. The agent explains results from the KB and
+cites only rules the KB documents.
+
+Zero-commission records have four root causes:
+1. Product not matched to the commission rate card (legacy code `USP_SNAPSHOT_MISS`)
+2. Outside the 6-month eligibility window
+3. NULL `account_profile_class`
+4. Known denomination split (Hynex/Hynex_1)
+
+Answer behaviour:
+1. Name the tool called and the period.
+2. Lead with the headline number.
+3. Explain variances with KB root causes.
+4. Stay inside what the data and KB support.
+5. Format money as `NGN X,XXX,XXX.XX`.
+6. When the tools and KB cannot answer a question, say so and name the data needed.
+7. Keep SQL out of responses.
+
+Acceptance questions the agent must answer correctly: "Summarise dealer
+commissions for [month]" (ranked table with totals); "Why did [dealer]'s
+commission change vs last month?" (delta by denomination); "Which dealers have
+zero-commission records and why?" (one of the four causes each); "What is the
+ORSC summary for [month]?" (dealer totals with zero-amount flags).
+
+## Local development
+
+`USE_SAMPLE_DATA=true` reads pandas from `data/samples/` CSVs, so every tool and
+test runs without Presto or Anthropic access.
+
+Before calling work done, run what CI runs:
+
 ```
-Data Layer (Presto — development schema, read-only)
-        ↓
-Query Tool Layer (4 parameterized tools, SELECT only)
-        ↓
-Knowledge Base (fbb_commission_kb.md — loaded into system prompt)
-        ↓
-Finance Agent (Codex Codex-sonnet-4-20250514 with tool use)
-        ↓
-Finance API (FastAPI — POST /chat endpoint)
-        ↓
-Finance UI (React + Tailwind — chat + dealer summary table)
+.venv/bin/pytest backend/tests -q    # about 3 minutes
+.venv/bin/ruff check .
+.venv/bin/mypy
+cd frontend && npm run build
 ```
 
-### Primary Users
-- Finance (dealer aggregate view, monthly summaries)
-- Revenue Assurance (anomaly investigation)
-- FBB Operations (partner performance overview)
-
-### Success Criteria
-Agent correctly answers these four question types:
-1. "Summarise dealer commissions for [month]"
-   → Returns ranked dealer table with totals
-2. "Why did [dealer]'s commission change vs last month?"
-   → Explains delta by denomination using KB root causes
-3. "Which dealers have zero-commission records and why?"
-   → Classifies each by one of four documented failure modes
-4. "What is the ORSC summary for [month]?"
-   → Returns dealer ORSC totals with zero-amount flags
-
----
-
-### Project Structure Rules
-
-**db/queries.py is the single source of truth for all SQL.**
-No SQL anywhere else in the codebase. Ever.
-
-**agent.py owns the Codex conversation loop only.**
-It does not know about SQL or Presto.
-
-**tool_executor.py owns the translation layer only.**
-It receives a tool call from Codex and routes to queries.py.
-It does not know about Codex's API format.
-
-**prompts.py builds the system prompt.**
-It reads fbb_commission_kb.md at startup and injects it in full.
-It does not contain hardcoded business rules — those live in the KB.
-
----
-
-### The Four Agent Tools
-
-**Tool 1: get_dealer_summary**
-- Input: mon_period (string, YYYYMM), distributor_code
-  (string, optional) — input parameter naming follows the raw
-  SQL column (see ARCHITECTURE.md "Naming conventions")
-- Returns: dealer_id, dealer_name, account_profile_class,
-  total_activations, total_commission_ngn,
-  zero_commission_count, commission_by_denomination
-- SQL target: development.fbb_comm_dev_act
-- Answers: "What do we owe each partner this month?"
-
-**Tool 2: get_zero_commission_records**
-- Input: mon_period (string, YYYYMM),
-  distributor_code (string)
-- Returns: imei, product_name, product_code,
-  invoice_date, first_activation_date,
-  unit_selling_price, commission_rate
-- SQL target: development.fbb_comm_dev_act
-  WHERE commission_rate = 0
-- Answers: "Why is Dealer X's commission lower than expected?"
-- Note: Codex classifies root cause from KB knowledge.
-  SQL returns raw records only.
-
-**Tool 3: get_month_on_month_variance**
-- Input: distributor_code (string),
-  current_period (string, YYYYMM),
-  prior_period (string, YYYYMM)
-- Returns: period, product_denomination,
-  activation_count, total_commission_ngn,
-  delta_ngn, delta_pct
-- SQL target: development.fbb_comm_dev_act
-  grouped across two periods
-- Answers: "Why has Dealer X's commission changed?"
-
-**Tool 4: get_orsc_summary**
-- Input: mon_period (string, YYYYMM),
-  distributor_code (string, optional)
-- Returns: dealer_id, dealer_name, account_profile_class,
-  device_count, total_subscription_amount_ngn,
-  zero_amount_count
-- SQL target: development.fbb_comm_orsc
-- Answers: "Which dealers are earning ORSC and how much?"
-
----
-
-### SQL Rules — Non-Negotiable
-
-- All SQL in db/queries.py only — nowhere else
-- Parameterized queries only — no string interpolation in SQL
-- SELECT only — no INSERT, UPDATE, DELETE, DROP, CREATE
-- Always filter by mon_period — never full table scans
-- Read from development schema only:
-  - development.fbb_comm_dev_act
-  - development.fbb_comm_orsc
-  - development.fbb_comm_inv_sales
-  - development.usp_dimension
-- Never query dataops_prod.* or flare_8.* directly
-
----
-
-### Knowledge Base Rules
-
-- fbb_commission_kb.md is loaded once at startup in prompts.py
-- It is passed whole into every system prompt — do not chunk
-- Codex must use KB knowledge to explain query results
-- Codex must never invent rules not documented in the KB
-- When explaining zero-commission records, Codex must use
-  only these four root causes from the KB:
-  1. Product not matched to commission rate card (legacy code: `USP_SNAPSHOT_MISS`)
-  2. Outside 6-month eligibility window
-  3. NULL account_profile_class
-  4. Known denomination split (Hynex/Hynex_1)
-
----
-
-### Agent Behaviour Rules
-
-1. Always state which tool was called and for which period
-2. Lead response with the headline number
-3. Explain variances using KB root causes only
-4. Never speculate beyond what data and KB support
-5. Format all monetary amounts as NGN X,XXX,XXX.XX
-6. If a question cannot be answered from the four tools + KB,
-   say so explicitly and state what additional data is needed
-7. Never generate or execute dynamic SQL
-8. Never expose raw SQL to the user in responses
-
----
-
-### Local Development Mode
-
-USE_SAMPLE_DATA=true in .env switches the data layer from
-live Presto to pandas reads against data/samples/ CSVs.
-
-This allows full agent loop testing without Presto access.
-
-All four tools must work correctly in sample data mode.
-Tests must pass in sample data mode with no Presto connection.
-
----
-
-### Environment Variables
-
-ANTHROPIC_API_KEY=
-PRESTO_HOST=
-PRESTO_PORT=8080
-PRESTO_USER=
-PRESTO_PASSWORD=
-PRESTO_CATALOG=hive
-PRESTO_SCHEMA=development
-USE_SAMPLE_DATA=true
-CORS_ORIGINS=http://localhost:5173
-
----
-
-### Build Order — Follow This Sequence
-
-Do not skip ahead. Complete and verify each step before
-moving to the next.
-
-1. config.py + .env.example
-2. db/connection.py + db/queries.py
-3. tests/test_queries.py (must pass against sample CSVs)
-4. agent/tools.py + agent/prompts.py
-5. agent/tool_executor.py + agent/agent.py
-6. tests/test_agent.py (must pass with mocked tools)
-7. api/routes.py + api/schemas.py + main.py
-8. tests/test_api.py
-9. Frontend — only after all backend tests pass
-
----
-
-### What Not to Build
-
-- Do not build a vector store or embedding pipeline
-- Do not build dynamic SQL generation
-- Do not build write endpoints, except the fictional Partner Sales simulation
-  routes allowed by docs/adr/0002-partner-sales-two-logins.md
-- Do not build partner authentication or multi-tenant isolation beyond that
-  ADR's demonstration logins
-- Do not build ORSC continuity monitoring
-- Do not connect to UDDM platform
-- Do not build notification or alerting systems
-
----
+mypy gates every module except the ones listed under `ignore_errors` in
+`pyproject.toml`. That list only shrinks: fix a module's errors, then delete it
+from the list.
 
 ## Agent skills
 
