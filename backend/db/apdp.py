@@ -72,15 +72,24 @@ _SELECT_COLUMNS = """
 """
 
 
+_SETTLEMENTS_FOR_PERIOD_SQL = (
+    "SELECT " + _SELECT_COLUMNS + " FROM normalized.partner_settlements "
+    "WHERE settlement_period = %(p)s ORDER BY dealer_id"
+)
+_SETTLEMENTS_FOR_PERIODS_SQL = (
+    "SELECT " + _SELECT_COLUMNS + " FROM normalized.partner_settlements "
+    "WHERE settlement_period = ANY(%(periods)s) ORDER BY dealer_id"
+)
+
+
 def get_partner_settlements(settlement_period: str) -> list[dict[str, Any]]:
     """Return one row per dealer for the given YYYYMM period.
 
     Raises ``psycopg2.Error`` on connection / query failure. Callers
     handle the fallback decision (e.g. surface 503, swap to simulated).
     """
-    sql = f"SELECT {_SELECT_COLUMNS} FROM normalized.partner_settlements WHERE settlement_period = %(p)s ORDER BY dealer_id"
     with _cursor() as cur:
-        cur.execute(sql, {"p": settlement_period})
+        cur.execute(_SETTLEMENTS_FOR_PERIOD_SQL, {"p": settlement_period})
         return [dict(r) for r in cur.fetchall()]
 
 
@@ -88,9 +97,8 @@ def get_partner_settlements_two_periods(
     period_a: str, period_b: str
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """Return (rows_a, rows_b) for the variance endpoint."""
-    sql = f"SELECT {_SELECT_COLUMNS} FROM normalized.partner_settlements WHERE settlement_period = ANY(%(periods)s) ORDER BY dealer_id"
     with _cursor() as cur:
-        cur.execute(sql, {"periods": [period_a, period_b]})
+        cur.execute(_SETTLEMENTS_FOR_PERIODS_SQL, {"periods": [period_a, period_b]})
         all_rows = [dict(r) for r in cur.fetchall()]
     rows_a = [r for r in all_rows if r["settlement_period"] == period_a]
     rows_b = [r for r in all_rows if r["settlement_period"] == period_b]
