@@ -31,7 +31,7 @@ from backend.agent.measure_scope import DEALER_COMPARISON_MEASURES
 from backend.db import queries, financial_health
 from backend.db.composite import assemble_dealer_full_context
 from backend.db.connection import execute_query
-from backend.db.explanation_evidence import FindingEvidenceUnavailable
+from backend.db.explanation_evidence import FindingEvidenceUnavailable  # noqa: F401  re-exported for agent/explanation.py
 from backend.db import subscription_evidence
 from backend.db.triage import TRIAGE_HANDLERS
 

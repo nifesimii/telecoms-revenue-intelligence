@@ -104,7 +104,7 @@ def assemble_finding_evidence(
         linked = payment.get('exception_flag')
         modules = ('activation', 'inventory') if linked else ()
         for linked_module in modules:
-            result = timed(linked_module + '_assurance', lambda: asyncio.run(ASSURANCE_REGISTRY[linked_module].run(period, dealer_id)))
+            result = timed(linked_module + '_assurance', lambda m=linked_module: asyncio.run(ASSURANCE_REGISTRY[m].run(period, dealer_id)))
             matching = [f for f in result.findings if str(f.get('dealer_id')) == dealer_id]
             key = 'get_' + ('activation_exceptions' if linked_module == 'activation' else 'inventory_comparison')
             raw_data[key] = {'parameters': parameters, 'findings': matching[:50],

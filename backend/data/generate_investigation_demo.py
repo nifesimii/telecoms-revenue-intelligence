@@ -9,7 +9,6 @@ from pathlib import Path
 import pandas as pd
 
 from backend import config
-from backend.db import queries
 from backend.db.investigation_evidence import fingerprint, gap_days
 
 

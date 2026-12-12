@@ -1,0 +1,7 @@
+# Static checks, run locally and in CI (see pyproject.toml for the rule sets).
+#
+#     .venv/bin/pip install -r backend/requirements.txt -r backend/requirements-dev.txt
+#     .venv/bin/ruff check . && .venv/bin/mypy
+#
+ruff==0.17.7
+mypy==2.4.1

@@ -4,7 +4,6 @@ from collections import Counter
 from decimal import Decimal
 from math import isfinite
 
-import pandas as pd
 from backend.db.connection import execute_query
 from backend.db import subscription_evidence, financial_health, queries
 

@@ -12,6 +12,31 @@ on:
     branches: [main]
 
 jobs:
+  static-checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install backend and dev dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements.txt -r backend/requirements-dev.txt
+
+      - name: Ruff (correctness rules)
+        run: ruff check .
+
+      - name: Mypy (ratchet, see pyproject.toml)
+        run: mypy
+
   frontend-build:
     runs-on: ubuntu-latest
     timeout-minutes: 10

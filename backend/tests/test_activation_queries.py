@@ -9,7 +9,6 @@ import os
 
 os.environ["USE_SAMPLE_DATA"] = "true"
 
-import pandas as pd  # noqa: E402
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 

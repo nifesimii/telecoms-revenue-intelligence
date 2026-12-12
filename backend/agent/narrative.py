@@ -12,10 +12,10 @@ from backend.terminology import RATE_CARD_MISS_LABEL, normalize_generated_prose
 import re
 from decimal import Decimal
 from html import escape
-from typing import Any
 from pydantic import BaseModel, ConfigDict, Field
 
-from backend.agent.answer_evidence import PreparedAnswer, bounded as _bounded, build_facts as _facts
+from backend.agent.answer_evidence import PreparedAnswer
+from backend.agent.answer_evidence import bounded as _bounded, build_facts as _facts  # noqa: F401  tests reach these through narrative
 
 from backend.agent import prompts
 from backend.agent.inference import cached_system, strict_tool

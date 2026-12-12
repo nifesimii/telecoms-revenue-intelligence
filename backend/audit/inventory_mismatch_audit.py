@@ -33,7 +33,7 @@ import pandas as pd
 
 from backend import config
 from backend.audit.payment_data import known_periods as _known_periods
-from backend.audit.product_aliases import alias_group, siblings_of
+from backend.audit.product_aliases import siblings_of
 from backend.audit.trail import TrailStep, VerificationTrail
 from backend.db.connection import execute_query
 

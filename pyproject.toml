@@ -17,3 +17,54 @@ testpaths = ["backend/tests"]
 markers = [
   "live_agent: makes a billed network call to Anthropic; requires RUN_LIVE_AGENT_TESTS=1",
 ]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 120
+extend-exclude = ["apdp", "frontend", ".tmp", ".scratch"]
+
+[tool.ruff.lint]
+# Correctness only: pyflakes (F), syntax/statement errors (E4, E7, E9) and
+# closures over loop variables (B023). Style rules are deliberately absent.
+select = ["F", "E4", "E7", "E9", "B023"]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests set up sys.path/env before importing, and build throwaway closures.
+"backend/tests/*" = ["E402", "E731", "B023"]
+
+[tool.mypy]
+python_version = "3.12"
+ignore_missing_imports = true
+check_untyped_defs = false
+warn_unused_ignores = true
+files = ["backend/agent", "backend/api", "backend/db"]
+
+# Ratchet: these modules predate the type check and still carry errors (91 in
+# total when this list was written). Fix a module, then delete it from here;
+# anything not listed, including every new module, must type-check cleanly.
+[[tool.mypy.overrides]]
+module = [
+  "backend.agent.agent",
+  "backend.agent.measure_response",
+  "backend.api.sales_routes",
+  "backend.sales.simulation",
+  "backend.db.variance_evidence",
+  "backend.db.investigation_evidence",
+  "backend.db.affiliation_evidence",
+  "backend.db.queries",
+  "backend.agent.dealer_resolution",
+  "backend.db.portfolio_discovery",
+  "backend.db.dealer_statement",
+  "backend.api.routes",
+  "backend.agent.measure_scope",
+  "backend.terminology",
+  "backend.db.subscription_evidence",
+  "backend.db.payment_snapshot",
+  "backend.audit.inventory_mismatch_audit",
+  "backend.audit.eligibility_window_audit",
+  "backend.api.auth_routes",
+  "backend.api.audit_workspace_routes",
+  "backend.agent.tool_executor",
+  "backend.agent.explanation",
+]
+ignore_errors = true

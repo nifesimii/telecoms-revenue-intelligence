@@ -1455,7 +1455,6 @@ def _sample_get_health_scorecard(params: dict) -> pd.DataFrame:
         return grp
 
     act_cur_m = _act_metrics(act_cur)
-    act_pri_m = _act_metrics(act_pri)
 
     # --- merge current payment + activation ---
     cur = pay_cur.copy()

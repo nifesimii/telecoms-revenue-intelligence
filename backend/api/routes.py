@@ -25,7 +25,6 @@ from fastapi import APIRouter, HTTPException, Query
 from fastapi.responses import Response
 
 from backend.agent.agent import run_agent
-from backend.agent import tool_executor
 from backend.api.schemas import (
     ActivationExceptionResponse,
     ActivationSummaryResponse,
@@ -70,11 +69,10 @@ from backend.db.connection import execute_query
 from backend.api.commission_routes import router as commission_router
 from backend.api.activation_workspace_routes import router as activation_workspace_router
 from backend.api.audit_workspace_routes import router as audit_workspace_router
+from backend.api.explanation_routes import router as explanation_router
 from backend.api.financial_health_routes import router as financial_health_router
 
 logger = logging.getLogger(__name__)
-
-from backend.api.explanation_routes import router as explanation_router
 
 router = APIRouter()
 router.include_router(explanation_router)
@@ -1023,7 +1021,7 @@ def run_zero_commission_audit(
         result = audit_store.replace_period_trails(
             mon_period, config.PAYMENT_SOURCE, trails, triggered_by="api",
         )
-    except Exception as e:
+    except Exception:
         logger.exception("audit trail persistence failed")
         raise HTTPException(
             status_code=503,
@@ -1050,7 +1048,7 @@ def list_zero_commission_trails(
         if caveat_step:
             return audit_store.get_trails_with_caveat_step(caveat_step, mon_period)
         return audit_store.get_period_trails(mon_period)
-    except Exception as e:
+    except Exception:
         logger.exception("audit trail read failed")
         raise HTTPException(status_code=503, detail="Saved audit evidence is unavailable. Please retry.")
 
@@ -1064,7 +1062,7 @@ def get_zero_commission_trail(
     from backend.db import audit_store
     try:
         trail = audit_store.get_partner_trail(partner_code, mon_period)
-    except Exception as e:
+    except Exception:
         logger.exception("audit trail read failed")
         raise HTTPException(status_code=503, detail="Saved audit evidence is unavailable. Please retry.")
     if trail is None:
@@ -1084,7 +1082,7 @@ def zero_commission_breakdown(
     from backend.db import audit_store
     try:
         return audit_store.get_conclusion_breakdown(mon_period)
-    except Exception as e:
+    except Exception:
         logger.exception("audit trail read failed")
         raise HTTPException(status_code=503, detail="Saved audit evidence is unavailable. Please retry.")
 
@@ -1134,7 +1132,7 @@ def run_audit_module(
             mon_period, config.PAYMENT_SOURCE, trails,
             module=module, triggered_by="api",
         )
-    except Exception as e:
+    except Exception:
         logger.exception("audit trail persistence failed")
         raise HTTPException(status_code=503, detail="Saved audit evidence is unavailable. Please retry.")
     return AuditRunResponse(**result)
@@ -1156,7 +1154,7 @@ def list_audit_trails(
         if caveat_step:
             return audit_store.get_trails_with_caveat_step(caveat_step, mon_period, module)
         return audit_store.get_period_trails(mon_period, module)
-    except Exception as e:
+    except Exception:
         logger.exception("audit trail read failed")
         raise HTTPException(status_code=503, detail="Saved audit evidence is unavailable. Please retry.")
 
@@ -1171,7 +1169,7 @@ def audit_breakdown(
     _resolve_module(module)
     try:
         return audit_store.get_conclusion_breakdown(mon_period, module)
-    except Exception as e:
+    except Exception:
         logger.exception("audit trail read failed")
         raise HTTPException(status_code=503, detail="Saved audit evidence is unavailable. Please retry.")
 
@@ -1187,7 +1185,7 @@ def get_audit_trail(
     _resolve_module(module)
     try:
         trail = audit_store.get_partner_trail(partner_code, mon_period, module)
-    except Exception as e:
+    except Exception:
         logger.exception("audit trail read failed")
         raise HTTPException(status_code=503, detail="Saved audit evidence is unavailable. Please retry.")
     if trail is None:
