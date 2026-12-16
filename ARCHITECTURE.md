@@ -166,7 +166,7 @@ preserves quotations, code and source identifiers. Legacy input remains accepted
   thin API over a data/agent layer with no need for an ORM, admin, templating,
   or migrations framework; FastAPI's Pydantic-based request/response typing and
   async support fit the LLM-tool-use workload directly.
-- **Anthropic SDK** — the Claude agent (`claude-sonnet-4-5`) with tool use.
+- **Anthropic SDK** — the Claude agent (`claude-sonnet-5-5`) with tool use.
 - **pandas** — the data layer. In sample mode, queries are implemented as pandas
   operations over CSVs (see §7 on why there's no live SQL engine yet).
 - **psycopg2-binary** — connects to the two Postgres databases (APDP's payment

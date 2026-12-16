@@ -25,7 +25,7 @@ from backend.agent.answer_evidence import prepare_answer
 from backend.agent.narrative import compose_answer, NarrativeGroundingError, NARRATIVE_FALLBACK
 
 # --- Model config ---
-MODEL_NAME = "claude-sonnet-4-5"
+MODEL_NAME = "claude-sonnet-5-5"
 MAX_TOKENS = 2048
 
 # --- User-facing fallback ---
