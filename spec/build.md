@@ -15,12 +15,12 @@ Status marks are prose only: 🟠 ACTIVE · 🔴 PLANNED · 🟢 PROVEN · ⚪ D
 
 <!-- Generated from spec/features/active/ by limen land, limen ticket done and limen board --write. Edit the tickets, not these lines. -->
 
+- `F002-opening-the-partner-commission-account-logs-no-no-queryfn-error` (🟠 ACTIVE): Opening the Partner Commission Account logs no No-queryFn error
 - `F001-the-demo-prep-changes-are-committed-and-live-on-atlas-ledgestack-com` (🟠 ACTIVE): The demo-prep changes are committed and live on atlas.ledgestack.com
 
 ## NEXT
 
-- `F002-opening-the-partner-commission-account-logs-no-no-queryfn-error` (PLANNED): small console fix for #18, deployable with or right after F001.
-- `F003-a-full-rehearsal-on-the-hosted-demo-runs-end-to-end-without-a-fault` (PLANNED): last, against the deployed F001 and F002.
+- `F003-a-full-rehearsal-on-the-hosted-demo-runs-end-to-end-without-a-fault` (PLANNED): last, against the deployed F001.
 
 ## PARKED
 
