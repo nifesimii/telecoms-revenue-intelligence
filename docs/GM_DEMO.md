@@ -1,7 +1,7 @@
 # Trade Partner Intelligence Platform — Demo Guide
 
 A short read-along for the preview at
-[https://atlas.eleadersnetwork.com](https://atlas.eleadersnetwork.com). Log
+[https://atlas.ledgestack.com](https://atlas.ledgestack.com). Log
 in with the credentials shared separately.
 
 > **Everything you see is fictional sample data.** No real MTN systems are

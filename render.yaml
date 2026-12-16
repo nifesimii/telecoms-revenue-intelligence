@@ -1,5 +1,5 @@
 # Render Blueprint — Atlas (Trade Partner Intelligence Platform), served at
-# https://atlas.eleadersnetwork.com.
+# https://atlas.ledgestack.com.
 #
 # One web service (Docker: FastAPI + built SPA on one origin) plus a managed
 # Postgres for the Audit Trails feature. Everything runs on sample data —

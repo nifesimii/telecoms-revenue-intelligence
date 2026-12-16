@@ -62,14 +62,14 @@ Once the deploy shows **Live**:
 
 ```bash
 # Health probe — no auth required, confirms the process is up.
-curl -i https://atlas.eleadersnetwork.com/health
+curl -i https://atlas.ledgestack.com/health
 # → 200 {"status":"ok","sample_data_mode":true,"payment_source":"simulated",...}
 # The Render preview intentionally matches localhost and reads the packaged
 # payment_simulation.csv fixture. Use PAYMENT_SOURCE=apdp only in a dedicated
 # APDP integration environment.
 
 # Every API route except sign-in answers 401 without a session cookie.
-curl -i https://atlas.eleadersnetwork.com/periods
+curl -i https://atlas.ledgestack.com/periods
 ```
 
 The application also enforces `simulated` when Render identifies the service
@@ -87,34 +87,26 @@ trails come back (proves the managed Postgres is wired end-to-end;
 Grab the Render URL, share with the GM alongside the credentials **out of
 band** (WhatsApp, not the same email as the URL).
 
-## Custom domain — atlas.eleadersnetwork.com
+## Custom domain — atlas.ledgestack.com
 
 Render custom domains are set in the dashboard, not in `render.yaml`.
 
 1. Dashboard → `atlas` → Settings → Custom Domains → **Add** →
-   `atlas.eleadersnetwork.com`.
-2. At the DNS provider for `eleadersnetwork.com`, add:
+   `atlas.ledgestack.com`.
+2. In Cloudflare (DNS for `ledgestack.com`) → DNS → Records, add:
 
-   | Type  | Name    | Value                      |
-   |-------|---------|----------------------------|
-   | CNAME | `atlas` | `atlas.onrender.com` |
+   | Type  | Name    | Target                     | Proxy status |
+   |-------|---------|----------------------------|--------------|
+   | CNAME | `atlas` | `fbb-preview.onrender.com` | DNS only     |
 
-   Use the exact target Render shows if it differs (a taken name gets a suffix, e.g. `atlas-x1y2.onrender.com`). Remove any existing A or
-   AAAA record on `atlas`, or verification fails.
+   Renaming a Render service does not change its `onrender.com` address, so the
+   target stays `fbb-preview.onrender.com`; use whatever Render shows. Remove any
+   existing A or AAAA record on `atlas`, or verification fails.
 3. Back in Render, click **Verify**. Render issues the TLS certificate
    automatically once DNS resolves.
 
-Do not point an A record for `atlas` at `23.106.45.100`: that sends visitors
-to that server instead of Render.
-
-**SPF** (only if `23.106.45.100` sends mail for the domain). Add at the same DNS
-provider; it does not affect the web app:
-
-| Type | Name                | Value                                          |
-|------|---------------------|------------------------------------------------|
-| TXT  | `eleadersnetwork.com` (root, `@`) | `v=spf1 +a +mx +ip4:23.106.45.100 ~all` |
-
-Keep a single SPF TXT record per name; merge into the existing one if present.
+Do not point an A record for `atlas` at an outside server: that sends visitors
+there instead of Render.
 
 ## Operations
 
