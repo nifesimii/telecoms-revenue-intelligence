@@ -106,10 +106,10 @@ function Catalogue({ pricing, headingId, lines = [], onAdd }) {
   const units = [...new Set(pricing.catalogue.map((product) => product.unit))];
   return <section className="overview-surface" aria-labelledby={headingId}>
     <div className="sales-sec sales-catalogue-head"><div>
-      <h2 id={headingId} tabIndex={-1} aria-label="Fictional product catalogue" className="sales-h">Products</h2>
+      <h2 id={headingId} tabIndex={-1} aria-label="Product catalogue" className="sales-h">Products</h2>
       <p className="sales-muted">Fixed prices from MTN.</p>
     </div></div>
-    <table className="sales-table" aria-label="Fictional product catalogue">
+    <table className="sales-table" aria-label="Product catalogue">
       <thead className="max-sm:hidden"><tr><th scope="col">Product</th><th scope="col" className="sales-num hidden sm:table-cell">Fixed price</th>{onAdd && <th scope="col"><span className="sr-only">Action</span></th>}</tr></thead>
       {units.map((unit) => <tbody key={unit}>
         <tr className="sales-group"><th colSpan={3} scope="colgroup">{UNIT_GROUP[unit] ?? unit}</th></tr>
@@ -300,7 +300,7 @@ function OrderPreview({ draft, account, pricing, onSubmitted, onLoadLatest, onBa
   const totalMinor = pricing.draftTotalMinor(draft);
   return <section className="flex flex-col gap-6" aria-labelledby="sales-order-preview-heading">
     <div>
-      <p className="sales-eyebrow">Fictional simulation</p>
+      <p className="sales-eyebrow">Your order</p>
       <h2 id="sales-order-preview-heading" tabIndex={-1} className="sales-title">Order preview</h2>
     </div>
     <div className="sales-detail">

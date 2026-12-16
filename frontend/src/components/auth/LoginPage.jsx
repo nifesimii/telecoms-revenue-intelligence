@@ -37,7 +37,6 @@ export default function LoginPage({ notice, onSignedIn }) {
         <span aria-hidden="true" className="h-8 w-1 shrink-0 rounded-sm bg-mtn-yellow" />
         <h1 className="text-base font-semibold tracking-tight text-gray-900">Trade Partner Intelligence Platform</h1>
       </div>
-      <p className="mt-3 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">Demonstration only. Partner Sales records are fictional and are not actual obligations.</p>
       {notice && <p role="status" className="mt-3 text-sm text-gray-700">{notice}</p>}
       <form className="mt-4 space-y-3" onSubmit={submit}>
         <label className="block text-sm text-gray-700">Username

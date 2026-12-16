@@ -5,7 +5,7 @@ import useQuery from '../../hooks/useWorkspaceQuery.js';
 import { getCommissionDetail, getDealerStatement, getHealth } from '../../api/client.js';
 import { formatCount, formatDate, formatMinorNGN, formatPeriod } from '../../lib/format.js';
 import { partnerLabel } from './salesDisplay.js';
-import { DetailHeader, Disclaimer } from './SalesParts.jsx';
+import { DetailHeader } from './SalesParts.jsx';
 import { ReadState, displayAmount, useBoundedPage } from './SalesReads.jsx';
 import { STREAMS, closingGaps, reconcilesWithRecorded, sortedActivity, summarizeStatement } from './commissionAccount.js';
 import { statementQuery } from './useSalesQueries.js';
@@ -67,7 +67,7 @@ function Activity({ statement, summary, partner, period, headingId }) {
         </tr>)}</tbody>
       </table>
       {controls}
-    </> : <p className="sales-body sales-muted">No dated activity in this fictional statement.</p>}
+    </> : <p className="sales-body sales-muted">No dated activity in this statement.</p>}
   </section>;
 }
 
@@ -95,15 +95,15 @@ function ExplanationLinks({ statement, summary, partner, period, onExplain }) {
   return <section className="overview-surface sales-card-pad" aria-label="Existing explanations">
     <h3 className="sales-h">Existing explanations</h3>
     {!statement ? <p className="sales-muted mt-2">Unavailable: without a statement for {accountLabel} in {periodLabel}, there is nothing to reconcile.</p>
-      : !linkable ? <p className="sales-muted mt-2">Unavailable: this fictional statement is not connected to a recorded statement, so no explanation stands behind it.</p>
+      : !linkable ? <p className="sales-muted mt-2">Unavailable: this statement is not connected to a recorded statement, so no explanation stands behind it.</p>
       : failed.length ? <div role="alert" className="sales-alert mt-2">Unavailable: recorded evidence for {accountLabel}, {periodLabel} could not be checked.
         <div className="mt-2"><button type="button" className="overview-button" onClick={retry}>Retry evidence check</button></div></div>
       : pending ? <p role="status" className="sales-muted mt-2">Checking recorded evidence…</p>
-      : !sampleMode ? <p className="sales-muted mt-2">Unavailable: the application is reading live data, and this fictional statement is never compared with or added to it.</p>
+      : !sampleMode ? <p className="sales-muted mt-2">Unavailable: the application is reading live data, and this simulated statement is never compared with or added to it.</p>
       : missing ? <p className="sales-muted mt-2">Unavailable: No recorded statement exists for {accountLabel} in {periodLabel}.</p>
-      : !ready ? <p className="sales-muted mt-2">Unavailable: this fictional statement does not reconcile with recorded evidence for {accountLabel}, {periodLabel}.</p>
+      : !ready ? <p className="sales-muted mt-2">Unavailable: this statement does not reconcile with recorded evidence for {accountLabel}, {periodLabel}.</p>
       : <>
-        <p className="sales-muted mt-2">Period earnings and settlements match recorded evidence for {accountLabel}, {periodLabel}, stream by stream. Existing explanations show period-only totals, so they {summary.openingMinor === null ? 'carry no opening balance. The opening balance is unavailable here too' : `do not include the fictional opening carry-forward of ${formatMinorNGN(summary.openingMinor)}`}.</p>
+        <p className="sales-muted mt-2">Period earnings and settlements match recorded evidence for {accountLabel}, {periodLabel}, stream by stream. Existing explanations show period-only totals, so they {summary.openingMinor === null ? 'carry no opening balance. The opening balance is unavailable here too' : `do not include the opening carry-forward of ${formatMinorNGN(summary.openingMinor)}`}.</p>
         <div className="sales-actions mt-4">
           {button('activation', 'Explain activation commission', 'commission', { stream: 'activation' })}
           {statement.subscription_recorded && button('subscription', 'Explain subscription commission', 'commission', { stream: 'orsc' })}
@@ -122,8 +122,8 @@ export function CommissionStatement({ statement, partner, period, heading }) {
     <div className="overview-surface">
       {heading}
       <div className="sales-body">
-        <Disclaimer summary="Fictional statement, not recorded evidence or an amount owed">Its opening balance, dates, references and the way amounts divide into entries are demonstration values. Commission here is what MTN would owe the partner. Purchase obligations are a separate balance, and invoices and collections never change this account. Recharge-card commissions are excluded.</Disclaimer>
-        {!statement && <p role="status" className="sales-muted mt-3.5">No fictional statement exists for {partnerLabel(partner)} in {periodLabel}. These amounts are unavailable, not zero.</p>}
+        <p className="sales-note">Commission here is what MTN would owe the partner. Purchase obligations are a separate balance, and invoices and collections never change this account. Recharge-card commissions are excluded.</p>
+        {!statement && <p role="status" className="sales-muted mt-3.5">No statement exists for {partnerLabel(partner)} in {periodLabel}. These amounts are unavailable, not zero.</p>}
         <dl className="sales-figures" aria-label="Statement reconciliation">
           <div><dt>Opening outstanding</dt><dd className="sales-figure">{displayAmount(summary.openingMinor)}</dd>
             {statement?.opening_reference && <dd className="sales-note !font-normal">Source reference {statement.opening_reference}</dd>}</div>
@@ -152,7 +152,7 @@ export default function CommissionAccount({ partner, period, headingId, backLabe
   const statement = read.data?.statement ?? null;
   const obligationsOpener = `sales-commission-obligations-${partner.code}`;
   return <section className="flex flex-col gap-6" aria-labelledby={headingId}>
-    <DetailHeader eyebrow="Fictional simulation" title={partner.name} headingId={headingId} headingLabel={`Partner Commission Account for ${partnerLabel(partner)}`} backLabel={backLabel} onBack={onBack} meta={`Commission account · Account ${partner.code}`} />
+    <DetailHeader eyebrow="Partner Sales" title={partner.name} headingId={headingId} headingLabel={`Partner Commission Account for ${partnerLabel(partner)}`} backLabel={backLabel} onBack={onBack} meta={`Commission account · Account ${partner.code}`} />
     <div className="sales-detail">
       <div className="sales-stack">
         {(!read.data || read.isError) && <div className="overview-surface sales-card-pad"><ReadState query={read} what="commission statement" /></div>}

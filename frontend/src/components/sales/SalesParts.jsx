@@ -11,7 +11,7 @@ export function PartnerCell({ partner }) {
   return <>{partner.name}<span className="sales-sub">Account {partner.code}</span></>;
 }
 
-// One visible line that names the screen as fictional, expanding to the full text.
+// One visible summary line, expanding to the full text.
 export function Disclaimer({ summary, className = '', children }) {
   return <details className={`sales-disclaimer ${className}`}>
     <summary>{summary}</summary>

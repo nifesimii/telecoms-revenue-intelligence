@@ -2,7 +2,7 @@
 
 import { formatCount, formatDate, formatMinorNGN } from '../../lib/format.js';
 import { partnerLabel } from './salesDisplay.js';
-import { DetailHeader, Disclaimer, Figures, StatusBadge } from './SalesParts.jsx';
+import { DetailHeader, Figures, StatusBadge } from './SalesParts.jsx';
 import { ReadState, usePagedQuery } from './SalesReads.jsx';
 import { obligationsQuery } from './useSalesQueries.js';
 
@@ -14,7 +14,7 @@ export default function PartnerObligations({ partner, headingId, backLabel, onBa
   const visible = invoices?.items ?? [];
   const commissionOpener = `sales-obligations-commission-${partner.code}`;
   return <section className="flex flex-col gap-6" aria-labelledby={headingId}>
-    <DetailHeader eyebrow="Fictional simulation" title={partner.name} headingId={headingId} headingLabel={`Purchase obligations for ${partnerLabel(partner)}`} backLabel={backLabel} onBack={onBack} meta={`Purchase obligations · Account ${partner.code}`} />
+    <DetailHeader eyebrow="Partner Sales" title={partner.name} headingId={headingId} headingLabel={`Purchase obligations for ${partnerLabel(partner)}`} backLabel={backLabel} onBack={onBack} meta={`Purchase obligations · Account ${partner.code}`} />
     <div className="sales-detail">
       <div className="sales-stack">
         {(!invoices || obligations.isError) && <div className="overview-surface sales-card-pad"><ReadState query={obligations} what="account" /></div>}
@@ -23,7 +23,7 @@ export default function PartnerObligations({ partner, headingId, backLabel, onBa
             <dl><dt>{`Outstanding as of ${formatDate(asOf)}`}</dt><dd className="sales-big overview-headline">{formatMinorNGN(outstandingMinor)}</dd></dl>
             <Figures items={[['Issued invoices', formatCount(invoices.pagination.total)]]} />
             <p className="sales-note mt-3.5">This balance covers this account's invoices from every issue month, up to its latest simulated issue or collection on {formatDate(asOf)}. It is not a month-end balance for any reporting month.</p>
-            <Disclaimer className="mt-2" summary="Fictional simulation, not an actual purchase obligation">{PURCHASE_NOTE}</Disclaimer>
+            <p className="sales-note mt-2">{PURCHASE_NOTE}</p>
           </div>
           <div className="overview-surface">
             <div className="sales-sec"><h2 className="sales-h">Issued invoices</h2></div>
@@ -43,7 +43,7 @@ export default function PartnerObligations({ partner, headingId, backLabel, onBa
             {controls}
           </div>
         </> : <div className="overview-surface sales-card-pad"><p role="status" className="sales-muted">No issued invoices for this account in this simulation, so it has no simulated purchase obligation to show.</p>
-          <Disclaimer className="mt-2" summary="Fictional simulation, not an actual purchase obligation">{PURCHASE_NOTE}</Disclaimer></div>)}
+          <p className="sales-note mt-2">{PURCHASE_NOTE}</p></div>)}
       </div>
       <div className="overview-surface sales-rail">
         <h2 className="sales-h">{partner.name}</h2>

@@ -42,7 +42,7 @@ function Workspace({ period }) {
       <header><p className="text-xs font-semibold tracking-widest uppercase text-gray-500">Dealer business intelligence</p>
         <h1 className="text-2xl font-semibold tracking-tight mt-1">Financial Health</h1>
         <p className="text-sm text-gray-600 mt-2">Understand the business behind the dealer. Review profitability, cash and financial position.</p>
-        <p className="text-xs text-amber-900 mt-3">Synthetic financial statements for 20 existing sample dealer identities · January–June 2026. Figures and scenarios do not describe actual dealer finances.</p>
+        <p className="text-xs text-gray-600 mt-3">20 sample dealers · January–June 2026</p>
         <button className="fh-button mt-4" aria-expanded={showAssistant} onClick={() => setShowAssistant(!showAssistant)}>{showAssistant ? 'Hide Atlas' : selected ? 'Ask Atlas about this dealer' : 'Ask Atlas to compare dealers'}</button></header>
       {showAssistant && <LazySection label="Atlas"><CommissionAssistant key={`financial.${period}.${selected?.dealer_id || 'all'}`} period={period} stream="financial" account={selected} /></LazySection>}
       {selected ? <FinancialDetail dealer={selected} period={period} onBack={() => { returnFocus.current = selected.dealer_id; setSelected(null); }} /> : <>

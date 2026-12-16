@@ -23,7 +23,7 @@ export default function PartnerCommission({ partner, periods }) {
   </div>;
   if (!periods.length || !read.data || read.isError) {
     return <section className="overview-surface" aria-labelledby={HEADING}>{heading}
-      <div className="sales-body">{periods.length ? <ReadState query={read} what="commission statement" /> : <p role="status" className="sales-muted">No fictional commission statement exists for your account. Its amounts are unavailable, not zero.</p>}</div>
+      <div className="sales-body">{periods.length ? <ReadState query={read} what="commission statement" /> : <p role="status" className="sales-muted">No commission statement exists for your account. Its amounts are unavailable, not zero.</p>}</div>
     </section>;
   }
   return <section className="sales-stack" aria-labelledby={HEADING}>

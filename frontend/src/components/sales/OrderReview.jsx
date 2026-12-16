@@ -7,7 +7,7 @@ import { formatCount, formatMinorNGN, formatPeriod } from '../../lib/format.js';
 import { describeFailure, partnerLabel } from './salesDisplay.js';
 import { issueDateRange, orderIssueErrors, rejectionError } from './salesFormChecks.js';
 import { orderQueueQuery } from './useSalesQueries.js';
-import { DetailHeader, Disclaimer, Figures, PartnerCell, StatusBadge } from './SalesParts.jsx';
+import { DetailHeader, Figures, PartnerCell, StatusBadge } from './SalesParts.jsx';
 import { ReadState, usePagedQuery } from './SalesReads.jsx';
 import OrderLines from './OrderLines.jsx';
 
@@ -110,7 +110,7 @@ export function OrderReview({ order, period, headingId, backLabel, onBack, onIss
           <p>Order total</p>
           <p className="sales-big overview-headline">{formatMinorNGN(order.total_minor)}</p>
           <Figures items={[['Seller', 'MTN'], ['Currency', order.currency], ['Lines', formatCount(order.lines.length)], ['Units', formatCount(units)]]} />
-          <Disclaimer className="mt-3.5" summary="Fictional simulation, not an actual order or invoice">Fictional partner order with fictional products and prices. Taxes and discounts are not modeled, and nothing here touches recorded commission, payment or inventory evidence.</Disclaimer>
+          <p className="sales-note mt-3.5">Taxes and discounts are not modeled. Nothing here touches recorded commission, payment or inventory evidence.</p>
         </div>
         <OrderLines caption={`Lines in order ${order.reference}`} lines={order.lines} totalMinor={order.total_minor} />
       </div>

@@ -3,10 +3,9 @@
 
 import { useRef, useState } from 'react';
 import { formatDate, formatMinorNGN } from '../../lib/format.js';
-import { PURCHASE_NOTE } from './PartnerObligations.jsx';
 import { partnerLabel, quantityLabel } from './salesDisplay.js';
 import { collectionErrors, parseAmountMinor } from './salesFormChecks.js';
-import { DetailHeader, Disclaimer, Figures, StatusBadge } from './SalesParts.jsx';
+import { DetailHeader, Figures, StatusBadge } from './SalesParts.jsx';
 import { ActionFailure, ReadState, useActionFailure, usePagedQuery } from './SalesReads.jsx';
 import { invoiceQuery } from './useSalesQueries.js';
 
@@ -151,7 +150,7 @@ export default function InvoiceDetail({ reference, headingId, backLabel, onBack,
           <dl><dt>{`Outstanding as of ${formatDate(balance.as_of)}`}</dt><dd className="sales-big overview-headline">{formatMinorNGN(balance.outstanding_minor)}</dd></dl>
           <Figures items={[['Invoice total', formatMinorNGN(invoice.total_minor)], ['Collected', formatMinorNGN(balance.collected_minor)], ['Issue date', formatDate(invoice.issue_date)], ['Due date', displayDate(invoice.due_date)]]} />
           <p className="sales-note mt-3.5">Includes every collection recorded up to {formatDate(balance.as_of)}. Not a month-end balance for any reporting month.{invoice.order_reference && ` From partner order ${invoice.order_reference}, with its lines and total unchanged.`}</p>
-          <Disclaimer className="mt-2" summary="Fictional simulation, not an actual purchase obligation or tax invoice">Simplified fictional demonstration with fictional prices. Seller {invoice.seller}, buyer {partnerLabel(invoice.buyer)}, in {invoice.currency}. Taxes and discounts are not modeled. {PURCHASE_NOTE} These details stay fixed after issue, whichever reporting month is selected.</Disclaimer>
+          <p className="sales-note mt-2">Seller {invoice.seller}, buyer {partnerLabel(invoice.buyer)}, in {invoice.currency}. Taxes and discounts are not modeled. These details stay fixed after issue, whichever reporting month is selected.</p>
         </div>
         <InvoiceLines invoice={invoice} />
         <CollectionHistory invoice={invoice} collections={collections} controls={controls} headingId={collectionsHeadingId} />

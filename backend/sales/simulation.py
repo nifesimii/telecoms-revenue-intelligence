@@ -24,12 +24,12 @@ PARTNERS = [
 
 # Prices are fixed demo values in kobo, never MTN price lists.
 CATALOGUE = [
-    {"code": "FBB-5G-ROUTER", "description": "Fictional 5G FBB router", "unit": "device", "price_minor": 5000000},
-    {"code": "FBB-4G-ROUTER", "description": "Fictional 4G FBB router", "unit": "device", "price_minor": 3500000},
-    {"code": "FBB-MIFI", "description": "Fictional portable FBB MiFi", "unit": "device", "price_minor": 3333333},
-    {"code": "RCC-0100", "description": "Fictional NGN 100 physical recharge card", "unit": "card", "price_minor": 10000},
-    {"code": "RCC-0200", "description": "Fictional NGN 200 physical recharge card", "unit": "card", "price_minor": 20000},
-    {"code": "RCC-0500", "description": "Fictional NGN 500 physical recharge card", "unit": "card", "price_minor": 50000},
+    {"code": "FBB-5G-ROUTER", "description": "5G FBB router", "unit": "device", "price_minor": 5000000},
+    {"code": "FBB-4G-ROUTER", "description": "4G FBB router", "unit": "device", "price_minor": 3500000},
+    {"code": "FBB-MIFI", "description": "Portable FBB MiFi", "unit": "device", "price_minor": 3333333},
+    {"code": "RCC-0100", "description": "NGN 100 physical recharge card", "unit": "card", "price_minor": 10000},
+    {"code": "RCC-0200", "description": "NGN 200 physical recharge card", "unit": "card", "price_minor": 20000},
+    {"code": "RCC-0500", "description": "NGN 500 physical recharge card", "unit": "card", "price_minor": 50000},
 ]
 
 # One example of each status, dated before the presentation's own invoice and

@@ -311,7 +311,6 @@ test('a session that ends mid-action returns to sign-in with an explanation, and
   await workspace(partner).getByRole('button', { name: 'Save draft' }).click();
   const signIn = partner.getByRole('main', { name: 'Sign in' });
   await expect(signIn.getByText('Your session has ended. Sign in again to continue.')).toBeVisible();
-  await expect(signIn.getByText('Demonstration only. Partner Sales records are fictional and are not actual obligations.')).toBeVisible();
 
   await signIn.getByLabel('Username').fill('partner-296065');
   await signIn.getByLabel('Password').fill(PASSWORD);
@@ -342,7 +341,7 @@ test('ordering, rejection, issuing and collection work by keyboard on a narrow s
   await partner.goto('/');
   await expect(partner.getByText('Synthetic demonstration')).toBeVisible();
   await press(partner, workspace(partner).getByRole('button', { name: 'Start a draft order' }));
-  await expect(workspace(partner).getByRole('heading', { name: 'Fictional product catalogue' })).toBeFocused();
+  await expect(workspace(partner).getByRole('heading', { name: 'Product catalogue' })).toBeFocused();
   await press(partner, workspace(partner).getByRole('button', { name: 'Add RCC-0100 to draft order' }));
   await expect(workspace(partner).getByRole('textbox', { name: 'Quantity for RCC-0100' })).toBeFocused();
   await partner.keyboard.press('Backspace');

@@ -13,7 +13,7 @@ export default function FinancialPosition({ payment, prior, comparison, comparis
     <div className="px-5 py-4 sm:px-6 border-b border-gray-200 flex flex-wrap justify-between gap-3 items-center">
       <h2 id="position-title" className="font-semibold">Financial position</h2>
       <span className="text-xs font-medium bg-amber-50 border border-amber-200 rounded px-2 py-1">
-        {payment.data_source === 'APDP' ? 'Payment source · APDP' : 'Demo · Synthetic payments'}
+        {payment.data_source === 'APDP' ? 'Payment source · APDP' : 'Synthetic payments'}
       </span>
     </div>
     <div className="grid grid-cols-1 lg:grid-cols-[1.1fr_1fr]">

@@ -65,7 +65,7 @@ function DataSourceBadge({ source }) {
   }
   return (
     <span className="inline-block px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide border rounded bg-orange-100 text-orange-800 border-orange-200">
-      Demo · Synthetic
+      Synthetic payments
     </span>
   );
 }

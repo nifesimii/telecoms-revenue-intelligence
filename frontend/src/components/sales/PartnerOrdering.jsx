@@ -11,7 +11,6 @@ import PartnerBalances, { OWN_INVOICE_COUNT } from './PartnerBalances.jsx';
 import PartnerCommission from './PartnerCommission.jsx';
 import PartnerInvoices from './PartnerInvoices.jsx';
 import { OWN_ORDER_COUNT, OrderDetail, OrderList } from './PartnerOrders.jsx';
-import { Disclaimer } from './SalesParts.jsx';
 import { ownInvoiceQuery, ownInvoicesQuery, ownOrdersQuery, useOwnOrderingReference } from './useSalesQueries.js';
 import './sales.css';
 
@@ -67,7 +66,6 @@ function Ordering({ reference: { account, catalogue, max_quantity: maxQuantity, 
         <header>
           <p className="sales-eyebrow">Account {account.code}</p>
           <h1 className="sales-title">{account.name}</h1>
-          <Disclaimer className="mt-2" summary="Fictional simulation, nothing here is an actual order, invoice or commission">Fictional simulation using sample partner identities and fictional products and prices. Your draft is private to you until you submit it.</Disclaimer>
         </header>
         <PartnerBalances periods={statementPeriods} />
         {tab === 'order' && <DraftOrder account={account} pricing={pricing} maxQuantity={maxQuantity} work={draftWork} onWorkChange={setDraftWork} />}

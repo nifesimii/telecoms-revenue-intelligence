@@ -163,7 +163,7 @@ function Workspace({ reference: { partners, statuses }, period, navigation, onNa
             <p className="sales-eyebrow">Finance &amp; Revenue Assurance</p>
             <h1 id="sales-workspace-heading" tabIndex={-1} className="sales-title">Partner Sales <span className="sales-title-period">/ {periodLabel}</span></h1>
             <p className="sales-muted mt-1.5">Issue partner orders as invoices, record collections and explain each partner's account.</p>
-            <Disclaimer className="mt-2" summary="Fictional simulation, separate from recorded evidence">Fictional simulation using sample partner identities and fictional products and prices. It starts with example invoices in May 2026. Partner orders, simulated invoices and collections are shared by everyone signed in and last until the server restarts or the simulation is reset. They stay separate from recorded commission, payment and inventory evidence, including when the application reads live data.</Disclaimer>
+            <Disclaimer className="mt-2" summary="Simulation, separate from recorded evidence">Uses sample partner identities. It starts with example invoices in May 2026. Partner orders, simulated invoices and collections are shared by everyone signed in and last until the server restarts or the simulation is reset. They stay separate from recorded commission, payment and inventory evidence, including when the application reads live data.</Disclaimer>
           </div>
           <SimulationControls onRefresh={actions.refresh} onReset={reset} />
         </header>

@@ -18,7 +18,6 @@ export default function FinancialDetail({ dealer, period, onBack }) {
     catch { setExportError('The report could not be downloaded. Please retry.'); }
   }
   return <>
-    <p className="hidden print:block text-xs">Synthetic demonstration — fictional financial records; no live accounts connected.</p>
     <button className="fh-button self-start" onClick={onBack}>← All dealers</button>
     <div className="flex flex-wrap justify-between gap-4 items-start">
       <div><p className="text-xs text-gray-500 mb-1">{dealer.dealer_id}</p>

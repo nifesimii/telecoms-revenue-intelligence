@@ -17,10 +17,10 @@ const EMPTY_SIMULATION = { next_sequence: 1, next_collection_sequence: 1, invoic
 // fictional catalogue. MIXED is the specification's worked example:
 // 2 x 50,000.00 + 100 x 100.00 = 110,000.00.
 const PRODUCTS = {
-  'FBB-5G-ROUTER': ['Fictional 5G FBB router', 'device', 5000000],
-  'FBB-MIFI': ['Fictional portable FBB MiFi', 'device', 3333333],
-  'RCC-0100': ['Fictional NGN 100 physical recharge card', 'card', 10000],
-  'RCC-0500': ['Fictional NGN 500 physical recharge card', 'card', 50000],
+  'FBB-5G-ROUTER': ['5G FBB router', 'device', 5000000],
+  'FBB-MIFI': ['Portable FBB MiFi', 'device', 3333333],
+  'RCC-0100': ['NGN 100 physical recharge card', 'card', 10000],
+  'RCC-0500': ['NGN 500 physical recharge card', 'card', 50000],
 };
 const ACCOUNTS = { 296065: 'River Isle Ventures', 353072: 'River Isle Ventures', 74050: 'Stone Light Networks' };
 const MIXED = [['FBB-5G-ROUTER', 2], ['RCC-0100', 100]];
@@ -232,8 +232,7 @@ test('issuing a partner order freezes it as an unpaid invoice and takes it off t
   await expect(invoice.getByRole('row', { name: /FBB-5G-ROUTER.*2 devices.*NGN 50,000\.00.*NGN 100,000\.00/ })).toBeVisible();
   await expect(invoice.getByRole('row', { name: /RCC-0100.*100 cards.*NGN 100\.00.*NGN 10,000\.00/ })).toBeVisible();
   await expect(invoice.getByRole('row', { name: /Total.*NGN 110,000\.00/ })).toBeVisible();
-  await expect(invoice).toContainText('Fictional simulation');
-  await expect(invoice).toContainText('not an actual purchase obligation');
+  await expect(invoice).toContainText('Taxes and discounts are not modeled');
   // Only the collection date and amount are editable; the commercial details are not.
   await expect(invoice.getByRole('textbox')).toHaveCount(2);
   await expect(collectionDate(page)).toBeVisible();
@@ -301,7 +300,7 @@ const seededInvoice = (sequence, issueDate = '2026-05-10') => {
     issue_date: issueDate,
     due_date: '',
     currency: 'NGN',
-    lines: [{ product_code: 'RCC-0100', description: 'Fictional NGN 100 physical recharge card', unit: 'card', quantity: 1, unit_price_minor: 10000, line_total_minor: 10000 }],
+    lines: [{ product_code: 'RCC-0100', description: 'NGN 100 physical recharge card', unit: 'card', quantity: 1, unit_price_minor: 10000, line_total_minor: 10000 }],
     total_minor: 10000,
   };
 };
@@ -493,7 +492,6 @@ test('partner detail isolates the exact account and keeps obligations apart from
   await expect(detail).toContainText('not a month-end balance');
   await expect(detail).toContainText('It is not commission');
   await expect(detail).toContainText('Partner Commission Account');
-  await expect(detail).toContainText('Fictional simulation');
   await expect(detail.getByRole('row', { name: /SIM-INV-0001.*31 May 2026.*Unpaid.*NGN 110,000\.00/ })).toBeVisible();
   await expect(detail.getByRole('row', { name: /SIM-INV-0002.*30 Jun 2026.*Unpaid.*NGN 99,999\.99/ })).toBeVisible();
 
@@ -511,11 +509,11 @@ test('browses invoices in live-read mode through simulation routes alone', async
   requests.length = 0;
 
   await openInvoice(page);
-  await expect(issuedInvoice(page, 'SIM-INV-0001')).toContainText('Fictional simulation');
+  await expect(issuedInvoice(page, 'SIM-INV-0001')).toContainText('Taxes and discounts are not modeled');
   await leaveDetail(page);
   await invoiceList(page).getByRole('searchbox').fill('296065');
   await openObligationsFrom(page, 'SIM-INV-0001');
-  await expect(workspace(page).getByRole('region', { name: /^Purchase obligations/ })).toContainText('Fictional simulation');
+  await expect(workspace(page).getByRole('region', { name: /^Purchase obligations/ })).toContainText('It is not commission');
   await page.waitForTimeout(200);
 
   expect(requests).toEqual([]);
@@ -907,7 +905,7 @@ test('collects in live-read mode through simulation routes alone, and says commi
   await recordCollection(page, '2026-06-10', '40000');
   await recordCollection(page, '2026-06-11', '70000');
   await expect(invoiceStatus(issuedInvoice(page, 'SIM-INV-0001'))).toContainText('Paid');
-  await expect(issuedInvoice(page, 'SIM-INV-0001')).toContainText('Fictional simulation');
+  await expect(issuedInvoice(page, 'SIM-INV-0001')).toContainText('Taxes and discounts are not modeled');
   await expect(issuedInvoice(page, 'SIM-INV-0001')).toContainText('never generate commission or offset commission outstanding');
   await page.waitForTimeout(200);
 
@@ -1002,7 +1000,7 @@ test('reconciles opening, earnings and settlements to the closing commission out
 
   await expect(commissionAccount(page).getByRole('heading', { name: 'Partner Commission Account for Stone Light Networks · Account 74050' })).toBeFocused();
   await expect(commissionAccount(page).getByText('Statement for May 2026')).toBeVisible();
-  await expect(commissionAccount(page).getByText('Fictional simulation', { exact: true })).toBeVisible();
+  await expect(commissionAccount(page).getByText('Partner Sales', { exact: true })).toBeVisible();
   await expect(commissionAccount(page).getByText('Source reference SIM-OPEN-74050-202605')).toBeVisible();
   await expect(statementFact(page, 'Opening outstanding')).toHaveText('NGN 20,000.00');
   await expect(statementFact(page, 'Period earnings')).toHaveText('NGN 15,000.00');
@@ -1056,7 +1054,7 @@ test('keeps missing evidence unavailable and a recorded zero distinct from it', 
 
   // No statement for this account and month: nothing is shown as zero.
   await openCommissionAccount(page, 'River Isle Ventures · Account 353072');
-  await expect(commissionAccount(page).getByText('No fictional statement exists for River Isle Ventures · Account 353072 in Jun 2026.')).toBeVisible();
+  await expect(commissionAccount(page).getByText('No statement exists for River Isle Ventures · Account 353072 in Jun 2026.')).toBeVisible();
   for (const fact of ['Opening outstanding', 'Period earnings', 'Period settlements', 'Closing outstanding']) await expect(statementFact(page, fact)).toHaveText('Unavailable');
   await expect(commissionAccount(page).getByText('NGN 0.00')).toHaveCount(0);
 });
@@ -1172,7 +1170,7 @@ test('explains the period basis of a linked statement and discloses the opening 
   await expect(statementFact(page, 'Period-only outstanding')).toHaveText('NGN 572,582.53');
   await expect(explanationLink(page, 'Explain activation commission')).toBeVisible();
   await expect(evidenceLinks(page)).toContainText('match recorded evidence for Account 296065, May 2026, stream by stream');
-  await expect(evidenceLinks(page)).toContainText('do not include the fictional opening carry-forward of NGN 250,000.00');
+  await expect(evidenceLinks(page)).toContainText('do not include the opening carry-forward of NGN 250,000.00');
 });
 
 test('follows each explanation link to the exact account and month and returns to sales context', async ({ page }) => {
@@ -1329,7 +1327,7 @@ test('stays fictional and unlinked in live-read mode, and asks live sources noth
 
   await expect(evidenceLinks(page)).toContainText('reading live data');
   await expect(evidenceLinks(page).getByRole('button')).toHaveCount(0);
-  await expect(commissionAccount(page).getByText('Fictional statement, not recorded evidence or an amount owed')).toBeVisible();
+  await expect(commissionAccount(page).getByText('Commission here is what MTN would owe the partner.', { exact: false })).toBeVisible();
   await expect(page.getByText('Synthetic demonstration')).toBeVisible();
   await expect(page.getByText('Live Presto')).toHaveCount(0);
   expect(requests.filter((path) => path.startsWith('/dealers') || path.startsWith('/commissions') || path.includes('chat'))).toEqual([]);
@@ -1428,7 +1426,7 @@ test('the simulation starts with one example invoice of each status, clear of th
 
   await invoiceList(page).getByRole('button', { name: 'Open invoice SIM-INV-0002' }).click();
   const example = issuedInvoice(page, 'SIM-INV-0002');
-  await expect(example).toContainText('Fictional simulation');
+  await expect(example).toContainText('Taxes and discounts are not modeled');
   await expect(example.getByRole('row', { name: /Total.*NGN 120,000\.00/ })).toBeVisible();
   await expect(history(page, 'SIM-INV-0002').getByRole('row', { name: /20 May 2026.*SIM-PAY-0002.*NGN 45,000\.00.*NGN 75,000\.00/ })).toBeVisible();
   await leaveDetail(page);
@@ -1448,7 +1446,7 @@ test('the simulation starts with one example invoice of each status, clear of th
   await period(page).selectOption('202606');
   await showTab(page, 'Invoices');
   await expect(matchingRecordCount(page)).toHaveText('0');
-  await workspace(page).getByText('Fictional simulation, separate from recorded evidence').click();
+  await workspace(page).getByText('Simulation, separate from recorded evidence').click();
   await expect(workspace(page).getByText('It starts with example invoices in May 2026.')).toBeVisible();
   await resetButton(page).click();
   await confirmReset(page).click();
@@ -1764,7 +1762,6 @@ const expectStatementUnchanged = async (page) => {
   await expect(commissionAccount(page).getByText('SIM-PAY')).toHaveCount(0);
 };
 const expectFictional = async (page) => {
-  await expect(workspace(page).getByText(/^Fictional (simulation|statement)/).locator('visible=true').first()).toBeVisible();
   await expect(page.getByRole('status').filter({ hasText: 'Synthetic demonstration' })).toBeVisible();
   await expect(page.getByText('Live Presto')).toHaveCount(0);
   await expect(workspace(page).getByRole('button', { name: /offset|net balance|from commission|reserve|stock/i })).toHaveCount(0);

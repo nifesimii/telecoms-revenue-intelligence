@@ -38,7 +38,7 @@ export function OrderList({ onOpen }) {
 export function OrderDetail({ reference, headingId, onBack }) {
   const order = useOwnOrder(reference);
   return <section className="flex flex-col gap-6" aria-labelledby={headingId}>
-    <DetailHeader eyebrow="Fictional simulation" title={`Order ${reference}`} headingId={headingId} backLabel="Back to your orders" onBack={onBack}
+    <DetailHeader eyebrow="Your orders" title={`Order ${reference}`} headingId={headingId} backLabel="Back to your orders" onBack={onBack}
       meta={order.data && <><StatusBadge status={order.data.status} /></>} />
     {(!order.data || order.isError) && <div className="overview-surface sales-card-pad"><ReadState query={order} what="order" /></div>}
     {order.data && <div className="sales-detail">

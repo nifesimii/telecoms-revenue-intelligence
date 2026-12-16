@@ -62,7 +62,6 @@ test('shows only the login page before sign-in, and identifies the demonstration
   await mockApi(page);
   await page.goto('/');
   await expect(login(page)).toBeVisible();
-  await expect(login(page).getByText('Demonstration only', { exact: false })).toBeVisible();
   await expect(workspaces(page)).toHaveCount(0);
   await expect(page.getByLabel('Username')).toBeFocused();
 });
@@ -94,7 +93,7 @@ test('a partner sees only their own account and requests nothing internal', asyn
   await showTab('Invoices');
   await expect(main.getByText('MTN Finance has not issued you any invoices yet.')).toBeVisible();
   await showTab('Commission');
-  await expect(main.getByText('No fictional commission statement exists for your account. Its amounts are unavailable, not zero.')).toBeVisible();
+  await expect(main.getByText('No commission statement exists for your account. Its amounts are unavailable, not zero.')).toBeVisible();
   await expect(page.getByText('Signed in as Partner account 296065')).toBeVisible();
   await expect(page.getByText('Synthetic demonstration')).toBeVisible();
   await expect(workspaces(page)).toHaveCount(0);
