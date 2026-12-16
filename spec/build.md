@@ -1,0 +1,35 @@
+# Build
+
+> Coordinator-maintained narrative board. TRACK, NEXT, PARKED and DROPPED are coordinator prose: keep them true in the change that moves feature state. NOW and PROVEN are generated from the feature lanes by `limen land`, `limen ticket done` and `limen board --write`; edit the tickets, not those lines.
+
+TRACK at most three bullets. NEXT one clause per ticket. PROVEN names the last ten landed features, then one count line per month.
+
+Status marks are prose only: 🟠 ACTIVE · 🔴 PLANNED · 🟢 PROVEN · ⚪ DROPPED. Nothing in `limen` treats them as workflow state.
+
+## TRACK
+
+- GM presentation readiness: the hosted demo at `atlas.ledgestack.com` tells the end-to-end story on fictional sample data and can be shown at short notice, because the date is not set.
+- Hold feature work until the GM presentation and the Finance conversations after it set the next direction; fix only what makes the demo wrong, fragile or hard to follow.
+
+## NOW
+
+<!-- Generated from spec/features/active/ by limen land, limen ticket done and limen board --write. Edit the tickets, not these lines. -->
+
+- `F001-the-demo-prep-changes-are-committed-and-live-on-atlas-ledgestack-com` (🟠 ACTIVE): The demo-prep changes are committed and live on atlas.ledgestack.com
+
+## NEXT
+
+- `F002-opening-the-partner-commission-account-logs-no-no-queryfn-error` (PLANNED): small console fix for #18, deployable with or right after F001.
+- `F003-a-full-rehearsal-on-the-hosted-demo-runs-end-to-end-without-a-fault` (PLANNED): last, against the deployed F001 and F002.
+
+## PARKED
+
+- Live Presto: `_run_presto` stays unimplemented until a service account exists and Finance confirms the direction.
+- Enterprise identity and authorisation: demonstration logins suffice until the platform leaves demo use.
+- APDP Kafka and Flink ingestion: the fixture path feeds the demo; the live path waits for a real data source.
+
+## DROPPED
+
+## PROVEN
+
+<!-- Generated from spec/features/done/ by limen land, limen ticket done and limen board --write. Edit the tickets, not these lines. -->

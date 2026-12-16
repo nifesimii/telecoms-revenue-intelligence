@@ -12,3 +12,4 @@ venv/
 .venv/
 test-results/
 playwright-report/
+/.limen/
