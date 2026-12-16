@@ -1,5 +1,6 @@
 ---
 opened: 2026-12-16
+landed: 2026-12-16
 ---
 
 # F002 · Opening the Partner Commission Account logs no No-queryFn error
