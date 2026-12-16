@@ -1,0 +1,3 @@
+# Outcome
+
+The demo preparation is committed and live on `atlas.ledgestack.com`: on-screen fictional labels removed (ADR 0003), the domain move from `atlas.eleadersnetwork.com`, the agent model update to `claude-sonnet-5-5`, the updated presentation deck, and the Limen vision, board and styleguide. It reached `main` as a fast-forward push to `da71eaf`, which also carried the earlier layering-test, ruff/mypy and AGENTS.md commits. CI passed and Render deployed the new bundle. The owner signed in with both demonstration logins on 2026-12-16 and confirmed the Partner Sales screens look right. The deploy reset the simulation to its seed.
