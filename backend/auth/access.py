@@ -17,7 +17,6 @@ from backend.auth import session
 
 class Access(Enum):
     OPEN = "open"
-    SIGNED_IN = "signed_in"
     INTERNAL = "internal"
     PARTNER = "partner"
 
@@ -104,7 +103,8 @@ ROUTE_ACCESS: dict[str, Access] = {
     "/health": Access.OPEN,
     "/auth/login": Access.OPEN,
     "/auth/logout": Access.OPEN,
-    "/auth/session": Access.SIGNED_IN,
+    # Asks who is signed in; nobody is an answer, not a refusal.
+    "/auth/session": Access.OPEN,
     **{path: Access.INTERNAL for path in _INTERNAL_PATHS},
     **{path: Access.PARTNER for path in _PARTNER_PATHS},
 }
@@ -135,7 +135,7 @@ def _refuse_cross_site_changes(request: Request) -> None:
 EXPECTED_USER_HEADER = "X-FBB-Expected-User"
 DIFFERENT_USER_DETAIL = "Signed in as a different user."
 
-# The one role each restricted level admits; SIGNED_IN admits any.
+# The one role each restricted level admits.
 _REQUIRED_ROLE = {Access.INTERNAL: session.INTERNAL, Access.PARTNER: session.PARTNER}
 
 

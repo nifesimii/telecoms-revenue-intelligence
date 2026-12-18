@@ -52,11 +52,12 @@ api.interceptors.response.use(undefined, (error) => {
   return Promise.reject(error);
 });
 
-// Resolves to null when nobody is signed in.
+// Resolves to null when nobody is signed in. The server answers null; a 401 is
+// what a server from before that change sends.
 export async function getSession() {
   try {
     const { data } = await api.get('/auth/session');
-    return data;
+    return data ?? null;
   } catch (error) {
     if (error.response?.status === 401) return null;
     throw error;
