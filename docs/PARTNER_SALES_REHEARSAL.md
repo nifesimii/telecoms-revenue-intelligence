@@ -18,7 +18,7 @@ npm --prefix frontend run dev   # http://localhost:5173
 
 Nothing on screen calls the records fictional ([ADR 0003](adr/0003-demo-without-fictional-labels.md)),
 so tell the audience. The login page carries no notice. Both signed-in headers show
-**Synthetic demonstration**, and Finance's Partner Sales page says **Simulation, separate
+**Sample data**, and Finance's Partner Sales page says **Simulation, separate
 from recorded evidence**.
 
 ### Two separate browser contexts
@@ -31,7 +31,7 @@ contexts, side by side:
 
 - **Finance window:** a normal window. Open
   `http://localhost:5173/?view=partner-sales&period=202605` and sign in with the internal
-  login from `DEMO_LOGINS`. The header shows **Synthetic demonstration** and **May 2026**.
+  login from `DEMO_LOGINS`. The header shows **Sample data** and **May 2026**.
 - **Partner window:** a private (incognito) window, or a second browser profile. Sign in as
   **partner-296065**. The header shows **Partner account 296065**.
 

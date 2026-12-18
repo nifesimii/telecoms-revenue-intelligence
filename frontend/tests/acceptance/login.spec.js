@@ -107,7 +107,8 @@ test('a partner sees only their own account and requests nothing internal', asyn
   await showTab('Commission');
   await expect(main.getByText('No commission statement exists for your account. Its amounts are unavailable, not zero.')).toBeVisible();
   await expect(page.getByText('Signed in as Partner account 296065')).toBeVisible();
-  await expect(page.getByText('Synthetic demonstration')).toBeVisible();
+  await expect(page.getByText('Sample data', { exact: true })).toBeVisible();
+  await expect(page.getByRole('banner')).not.toContainText(/demonstration/i);
   await expect(page.getByRole('banner')).toContainText('Trade Partner Intelligence Platform');
   await expect(workspaces(page)).toHaveCount(0);
   await expect(page.getByRole('combobox', { name: /Reporting period/ })).toHaveCount(0);

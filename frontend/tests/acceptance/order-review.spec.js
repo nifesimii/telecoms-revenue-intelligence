@@ -339,7 +339,7 @@ test('ordering, rejection, issuing and collection work by keyboard on a narrow s
 
   await partner.setViewportSize({ width: 360, height: 700 });
   await partner.goto('/');
-  await expect(partner.getByText('Synthetic demonstration')).toBeVisible();
+  await expect(partner.getByText('Sample data', { exact: true })).toBeVisible();
   await press(partner, workspace(partner).getByRole('button', { name: 'Start a draft order' }));
   await expect(workspace(partner).getByRole('heading', { name: 'Product catalogue' })).toBeFocused();
   await press(partner, workspace(partner).getByRole('button', { name: 'Add RCC-0100 to draft order' }));
@@ -355,7 +355,7 @@ test('ordering, rejection, issuing and collection work by keyboard on a narrow s
 
   await finance.setViewportSize({ width: 360, height: 700 });
   await openPartnerSales(finance);
-  await expect(finance.getByText('Synthetic demonstration').first()).toBeVisible();
+  await expect(finance.getByText('Sample data', { exact: true }).first()).toBeVisible();
   await press(finance, queue(finance).getByRole('button', { name: 'Review order SIM-ORD-0002' }));
   const rejecting = review(finance, 'SIM-ORD-0002');
   await expect(rejecting.getByRole('heading', { name: 'Review order SIM-ORD-0002' })).toBeFocused();

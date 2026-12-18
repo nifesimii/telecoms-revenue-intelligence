@@ -2,6 +2,7 @@
 // no internal workspace and requests no internal data.
 
 import { SignedInAs } from './SessionGate.jsx';
+import { SampleDataBadge } from '../shared/DataModeBadge.jsx';
 import PartnerOrdering from '../sales/PartnerOrdering.jsx';
 
 export default function PartnerShell({ session, onSignOut }) {
@@ -13,7 +14,7 @@ export default function PartnerShell({ session, onSignOut }) {
           <span className="text-base font-semibold tracking-tight text-gray-900"><span className="max-sm:hidden">Trade </span>Partner Intelligence<span className="max-sm:hidden"> Platform</span></span>
         </div>
         <div className="flex flex-wrap items-center gap-3 sm:gap-5">
-          <span role="status" className="inline-flex items-center gap-1.5 whitespace-nowrap text-xs text-amber-700"><span className="h-1.5 w-1.5 rounded-full bg-amber-500" /><span className="max-sm:sr-only">Synthetic demonstration</span><span aria-hidden="true" className="sm:hidden">Demo</span></span>
+          <SampleDataBadge />
           <SignedInAs session={session} onSignOut={onSignOut} labelClassName="max-sm:sr-only" />
         </div>
       </div>

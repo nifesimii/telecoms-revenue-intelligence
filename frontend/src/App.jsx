@@ -11,8 +11,8 @@
 import { lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { PeriodProvider, usePeriod } from './context/PeriodContext.jsx';
 import { WorkspaceActivityBoundary } from './context/WorkspaceActivityContext.jsx';
-import { getHealth } from './api/client.js';
 import LazySection from './components/shared/LazySection.jsx';
+import { DataModeBadge } from './components/shared/DataModeBadge.jsx';
 import SessionGate, { SignedInAs } from './components/auth/SessionGate.jsx';
 import PartnerShell from './components/auth/PartnerShell.jsx';
 import { formatPeriod } from './lib/format.js';
@@ -43,37 +43,6 @@ function WorkspacePanel({ active, children }) {
       <LazySection label="workspace" active={active}>{children}</LazySection>
     </WorkspaceActivityBoundary>
   </div>;
-}
-
-function DataModeBadge({ syntheticDemo = false }) {
-  const [mode, setMode] = useState(null); // null | 'sample' | 'live' | 'unknown'
-
-  useEffect(() => {
-    let cancelled = false;
-    getHealth()
-      .then((data) => {
-        if (cancelled) return;
-        setMode(data?.sample_data_mode ? 'sample' : 'live');
-      })
-      .catch(() => !cancelled && setMode('unknown'));
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  const cfg = syntheticDemo ? { dot: 'bg-amber-500', label: 'Synthetic demonstration', tone: 'text-amber-700' } : {
-    checking: { dot: 'bg-gray-400', label: 'Checking data mode…', tone: 'text-gray-600' },
-    sample: { dot: 'bg-emerald-500', label: 'Sample data', tone: 'text-gray-500' },
-    live: { dot: 'bg-amber-500', label: 'Live Presto', tone: 'text-amber-700' },
-    unknown: { dot: 'bg-gray-400', label: 'API unreachable', tone: 'text-red-600' },
-  }[mode || 'checking'];
-
-  return (
-    <span role="status" className={`inline-flex items-center gap-1.5 whitespace-nowrap text-xs ${cfg.tone} ${syntheticDemo ? 'print:hidden' : ''}`}>
-      <span className={`w-1.5 h-1.5 rounded-full ${cfg.dot}`} />
-      {cfg.label}
-    </span>
-  );
 }
 
 function GlobalPeriodSelect() {
@@ -219,7 +188,7 @@ function Shell({ session, onSignOut }) {
             </div>
             <div className="flex w-full min-w-0 flex-wrap items-center justify-between gap-3 sm:w-auto sm:gap-5">
               <GlobalPeriodSelect />
-              <div className="shrink-0"><DataModeBadge syntheticDemo={VIEWS.find((v) => v.id === view)?.synthetic} /></div>
+              <div className="shrink-0"><DataModeBadge sampleOnly={VIEWS.find((v) => v.id === view)?.synthetic} /></div>
               <SignedInAs session={session} onSignOut={onSignOut} />
             </div>
           </div>
