@@ -1,2 +1,3 @@
 # Questions for the owner
 - 2026-12-18 19:32 UTC · session 01a28a9f-fc9f-70db-b698-46c41f388967 · plant telecoms-revenue-intelligence · AGENTS.md differs from the Limen package default. Keep it as an overlay (recommended: it holds this project's rules), drop it to inherit the package, or edit it?
+- 2026-12-18 20:54 UTC · session 01a28a9f-fc9f-70db-b698-46c41f388967 · plant telecoms-revenue-intelligence · May I push experiment/limen-init to main once the F003 polish job lands? Render then deploys the rehearsal fixes to atlas.ledgestack.com and resets the Partner Sales simulation to its seed. The hosted rehearsal should run on that build.
