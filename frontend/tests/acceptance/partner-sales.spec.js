@@ -1840,7 +1840,7 @@ async function runPresentation(page, browser, act, keyboard = false) {
   for (const name of ['Explain activation commission', 'Explain subscription commission', 'Explain settlement']) {
     await act(page, explanationLink(page, name));
     await expect(page.getByText(`Opened from the Partner Sales simulation for exact account 296065, May 2026.`)).toBeVisible();
-    await expect(page.getByText('This workspace shows existing evidence, not the fictional statement.')).toBeVisible();
+    await expect(page.getByText("This workspace shows existing evidence, not the simulation's statement.")).toBeVisible();
     await expect(page.getByRole('combobox', { name: /Reporting period/ }).first()).toHaveValue('202605');
     // The explanation takes focus once its detail opens, so let that land first.
     await expect(page.getByRole('main').locator(':focus')).toHaveCount(1);
