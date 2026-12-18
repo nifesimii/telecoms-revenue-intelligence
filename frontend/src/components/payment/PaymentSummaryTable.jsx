@@ -1,6 +1,7 @@
 import useQuery from '../../hooks/useWorkspaceQuery.js';
 
 import { money, statusLabel, findingLabel } from './paymentPresentation.js';
+import { dealerVerificationQuery } from './dealerVerificationQuery.js';
 
 export default function PaymentSummaryTable({ rows, onSelect, rowRefs, period }) {
   return <div className="overflow-auto max-h-[640px]" tabIndex={0} role="region" aria-label="Scrollable payment accounts">
@@ -17,7 +18,8 @@ export default function PaymentSummaryTable({ rows, onSelect, rowRefs, period })
 }
 
 function EvidenceState({ dealerId, period }) {
-  const query = useQuery({ queryKey: ['dealer-verification', period, dealerId], enabled: false });
+  // Reads what the account detail fetched; listing accounts never requests evidence.
+  const query = useQuery({ ...dealerVerificationQuery(dealerId, period), enabled: false });
   const label = query.isFetching ? 'Loading' : query.isError ? (query.error?.response?.status === 404 ? 'No records found' : 'Request failed; retry in evidence') : query.data ? 'Records available' : 'Not checked';
   return <>Activation evidence: {label}</>;
 }

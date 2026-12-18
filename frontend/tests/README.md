@@ -7,13 +7,21 @@ node --test frontend/tests/*.test.mjs
 npm --prefix frontend run build
 ```
 
-Login and Partner Sales acceptance tests start their own Vite server and a real API
+Login, Partner Sales and Payment acceptance tests start their own Vite server and a real API
 on port 8199 with generated logins, and need an installed Chrome and the project's
-`.venv`: no Presto or model provider. Partner Sales and sign-in use that real API.
+`.venv`: no Presto or model provider. Partner Sales, sign-in and the Payment journey use
+that real API in sample mode.
 All other reads are fixture-routed, and other non-GET requests are recorded and blocked:
 
 ```sh
 npm --prefix frontend run test:acceptance
+```
+
+Without Chrome, install Playwright's Chromium and select it with an empty channel:
+
+```sh
+npx --prefix frontend playwright install chromium
+PLAYWRIGHT_CHANNEL= npm --prefix frontend run test:acceptance
 ```
 
 They run through the `@playwright/test` dev dependency instead of the

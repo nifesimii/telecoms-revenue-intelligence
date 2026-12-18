@@ -26,91 +26,112 @@ The last one is the newest addition — a persisted *verification chain*
 
 ---
 
-## The six tabs
+## The eight tabs
 
-**Overview** — the landing page. Answers "is this month OK, and if not
-where do I look first?" Four bands stacked top-down:
-- **Posture** — module-level PASS / FLAG counts + severity roll-up
-- **Current Position** — platform-wide reconciliation headline: total
-  commission owed, amount settled, outstanding, exceptions count. Badged
-  Live · APDP or Simulated so you know which world you're in. The
-  Exceptions tile is clickable — jumps you into the Payment tab.
-- **Audit coverage** — trail counts per audit module for the period
-- **Dealers across multiple modules** — the "look here first" list
-Every card links into the deeper tab that owns that data.
+The tabs share one **Reporting period** selector in the header. It opens on the
+latest month, June 2026.
 
-**Commission Intelligence** — Ask Claude about any partner. Claude has
-access to four data tools + the domain knowledge base and cites the
-tools it used in every answer. Good for open-ended investigation.
+**Overview**: the landing page. It answers "is this month OK, and if not, where
+do I look first?" Five bands, top to bottom:
+- **Financial position**: the **Outstanding to partners** headline, with
+  **Commission owed**, **Amount settled** and **Settlement coverage**, and a
+  **Synthetic payments** badge that names the payment source. **Review N payment
+  exceptions →** opens the Payment tab on its Exceptions view. **Compare with**
+  shows the change against an earlier month.
+- **Investigate next**: every dealer account with findings, ranked by severity
+  and then outstanding amount, with **View evidence →** and **Ask Atlas about
+  these findings**.
+- **Evidence gap**: dealer-product combinations with no invoice record.
+- **Assurance checks**: finding counts per module for the whole period.
+- **Audit evidence**: saved verification chains per audit module. A module shows
+  "No saved trails for this period" until someone runs it for that month.
 
-**Activation Intelligence** — Per-dealer activation totals, qualification
-rates, and month-on-month variance. Three sub-tabs (Summary / Variance /
-Exceptions) with a search filter that persists across sub-tabs.
+**Commission**: Commission Intelligence. A ledger of dealer accounts, with
+**Activation commission** and **Subscriptions** views. **View breakdown →** opens
+one account: its recorded commission, zero-commission records, and commission by
+denomination against the comparison month. The **Atlas** assistant answers
+open questions from the data tools and the knowledge base, and names the tools
+it used.
 
-**Inventory Intelligence** — Activations vs IFS invoiced purchases,
-per (dealer, product). Flags `CONFIRMED_MISMATCH` (activations exceed
-purchases), `NO_INVOICE_RECORD` (activations with no matching invoice —
-possibly outside the data window), or `WITHIN_ALLOCATION` (fine). The table
-is server-paginated; search and summary cards apply to the complete matching
-result, not only the visible page.
+**Activation**: per-dealer activation totals, qualification rates and
+month-on-month change, in three views: **Dealer accounts**, **Period comparison**
+and **Exceptions**.
 
-**Payment Intelligence** — Coverage card + per-dealer payment table +
-period-over-period variance. Runs on the deterministic simulated payment
-fixture in both localhost and Render (amber Simulated banner). Every dealer row has a **Statement** button
-that opens the per-period Finance/RA internal statement — commission
-expected vs settled, variance, Position headline, linked audit trails,
-copy-as-markdown / download-as-`.md`.
-Exceptions and All Payments are filtered views of one bounded collection, so
-switching views does not render or download both complete tables.
+**Inventory**: activations against recorded IFS purchases, per dealer and product,
+in three views: **Needs investigation**, **Invoice coverage gaps** and **Within
+recorded purchases**. **Observed excess only** narrows the comparison to
+activations above recorded purchases. The table is server-paginated; search and
+the summary figures cover the complete matching result, not only the visible page.
 
-**Audit Trails** — The verification-chain browser. Pick a module + a
-period + click **Run**. Every "Partner X was/wasn't paid" claim gets a
-persisted 6-step chain a reviewer can walk through and challenge.
+**Payments**: Payment Intelligence. The outstanding headline, then three views of
+one bounded collection: **Exceptions**, **All Payments** and **Period comparison**.
+**View evidence** on a dealer row opens that exact account: outstanding,
+commission owed, amount settled, payment status, recorded activation evidence and,
+on request, the saved payment reconciliation trail. **Prepare dispute response**
+composes a Finance draft from recorded figures, with no model call, and offers
+**Copy to clipboard** and **Download .md**.
+
+**Partner Sales**: the two-login order, invoice and commission-account
+simulation. Present it with `docs/PARTNER_SALES_REHEARSAL.md`.
+
+**Financial Health**: three statements and six indicators for 20 sample dealer
+businesses, January to June 2026.
+
+**Audit Trails**: the verification-chain browser. Pick a module, read the saved
+trails for the period, or run a new assessment. Every "Partner X was or wasn't
+paid" claim gets a persisted 6-step chain that a reviewer can walk through and
+challenge.
 
 ---
 
 ## The four audit modules
 
 Every module answers a different question about the same underlying data.
-They coexist by design — a partner can (and usually will) appear across
-several with different verdicts.
+They coexist by design. A partner can, and usually will, appear in several
+modules with different verdicts. Counts below are for **Feb 2026** on the sample
+data with simulated payments, checked on 2026-12-18.
 
-**1. Zero-Commission** — *"Was Partner X paid for their zero-commission
-records for period Y?"* Narrow, per-partner. Conclusions: `PAID` /
-`NOT_PAID` / `INSUFFICIENT_DATA`. On sample data this reads mostly LOW
-confidence — ambiguous data on purpose.
+**1. Zero-Commission**: *"Was Partner X paid for their zero-commission
+records for period Y?"* Narrow, per partner. Conclusions: `PAID` /
+`NOT_PAID` / `INSUFFICIENT_DATA`. Feb 2026: 487 trails, 460 `NOT_PAID` and 27
+`PAID`, all LOW confidence. The sample data is ambiguous on purpose.
 
-**2. Inventory Mismatch** — *"Do Dealer X's activations of product Y
+**2. Inventory Mismatch**: *"Do Dealer X's activations of product Y
 exceed invoiced purchases in a way that isn't explained by carryover,
 SKU consolidation, or an ingestion gap?"* One trail per (dealer, product).
 Conclusions: `RECONCILED` / `EXCESS_ACTIVATION` / `INSUFFICIENT_DATA`.
-On sample data: 12 real EXCESS_ACTIVATION at HIGH confidence — those are
-the actionable rows.
+Feb 2026: 4,006 trails. 11 `EXCESS_ACTIVATION` at HIGH confidence are the
+actionable rows; 1 `RECONCILED`; the rest are `INSUFFICIENT_DATA` because no
+invoice record is in the data window.
 
-**3. Payment Reconciliation** — *"Was Partner X paid the correct amount
-for period Y?"* Broader than Zero-Commission — covers every partner with
+**3. Payment Reconciliation**: *"Was Partner X paid the correct amount
+for period Y?"* Broader than Zero-Commission. It covers every partner with
 commission activity, not just zero-commission cases. Conclusions:
-- `PAID_IN_FULL` — within ±1 NGN of expected
-- `DISPUTED_ROUNDING` — off by <100 NGN or <1% (rounding / FX / small fees)
-- `UNDERPAID` — paid less than expected beyond both tolerances
-- `OVERPAID` — paid more than expected beyond both tolerances
-- `INSUFFICIENT_DATA` — no activity or dataset gap
-On sample data: 939 trails, dominated by `UNDERPAID`/MEDIUM+HIGH.
+- `PAID_IN_FULL`: within ±1 NGN of expected
+- `DISPUTED_ROUNDING`: off by <100 NGN or <1% (rounding / FX / small fees)
+- `UNDERPAID`: paid less than expected beyond both tolerances
+- `OVERPAID`: paid more than expected beyond both tolerances
+- `INSUFFICIENT_DATA`: no activity or dataset gap
 
-**4. Eligibility Window** — *"Are the zero-commission records genuinely
+Feb 2026: 939 trails, 912 `UNDERPAID` at MEDIUM confidence and 27
+`PAID_IN_FULL`. The simulated payments produce only those two conclusions.
+`OVERPAID` and `DISPUTED_ROUNDING` appear only on APDP data.
+
+**4. Eligibility Window**: *"Are the zero-commission records genuinely
 outside the 6-month invoice→activation window?"* Verifies the KB's
 most-cited zero-commission root cause per IMEI. Conclusions:
-- `POLICY_MET` — every zero-comm record legitimately outside the window
-- `POLICY_VIOLATED` — inside-window records with no other explaining root
+- `POLICY_MET`: every zero-commission record legitimately outside the window
+- `POLICY_VIOLATED`: inside-window records with no other explaining root
   cause (partner may be owed commission on the listed IMEIs)
-- `MIXED_ATTRIBUTION` — inside-window records exist but every one is
-  attributable to another documented cause (NULL profile / commission rate-card lookup
-  miss / Hynex alias) — the label is imprecise, not the underlying
+- `MIXED_ATTRIBUTION`: inside-window records exist, but every one is
+  attributable to another documented cause (NULL profile / commission rate-card
+  lookup miss / Hynex alias). The label is imprecise, not the underlying
   calculation
 - `INSUFFICIENT_DATA`
-On sample data: 487 trails, dominated by `MIXED_ATTRIBUTION`/HIGH — real
-Finance insight that the "6-month rule" label is often being pinned when
-another root cause is the actual driver.
+
+Feb 2026: 487 trails, 465 `MIXED_ATTRIBUTION` and 22 `POLICY_MET`, all HIGH
+confidence. This is a real Finance insight: the "6-month rule" label is often
+pinned where another root cause is the actual driver.
 
 ### Confidence
 
@@ -122,42 +143,46 @@ means read the step-by-step before acting.
 
 ## How to run an audit
 
-1. **Audit Trails** tab
-2. Pick a **Module** (dropdown, four options)
-3. Pick a **Period** (top-right global selector — try Feb 2026 for the
-   richest sample data)
-4. Click **Run** — takes a few seconds, then trails appear
-5. **Search** to filter by partner code or name
-6. **Caveat step filter** to isolate trails where a specific step raised
-   a caveat (evaluation view — "show me every trail where step 6 flagged
-   an ingestion gap")
-7. Click any trail row → the full 6-step chain expands. Each step shows
-   what was checked, what was found, and whether it raised a caveat
+1. Open the **Audit Trails** tab.
+2. Pick a **Module** (four options).
+3. Pick a **Reporting period** in the header. Feb 2026 has the richest sample
+   data.
+4. Saved trails for that module and month load by themselves. If there are none,
+   open **Run a new assessment**, tick the acknowledgement and select **Run and
+   replace saved trails**. A run takes from a few seconds to about half a minute,
+   and it replaces every saved trail for that module and month.
+5. Use **Dealer or product search** to filter by partner code or name.
+6. Use **Caveat step** to isolate trails where one step recorded a caveat
+   ("show me every trail where step 6 flagged an ingestion gap").
+7. Select **Open evidence** on a trail to see the full 6-step chain. Each step
+   shows what was checked, what was found, and whether it raised a caveat.
 
 ---
 
 ## Sample-data caveats (be honest with viewers)
 
-- **All numbers are fictional.** No customer PII, no real dealer names.
+- **All numbers are fictional.** No customer PII, no real dealer names. The
+  screens do not label themselves as fictional, so say it out loud.
 - **Payment side is simulated and environment-matched.** Localhost and Render
   both use `PAYMENT_SOURCE=simulated`, so the Payment tab, Overview position,
-  dealer names, totals, and exception counts are deterministic and identical.
-  On the tabs and Statement modal you'll see the amber **Simulated** badge.
-  APDP remains available as an opt-in integration environment, but is not the
-  data source for the GM preview.
+  dealer names, totals and exception counts are deterministic and identical.
+  The **Synthetic payments** badge names that source. APDP remains available as
+  an opt-in integration environment, but is not the data source for the GM
+  preview.
 - **`Zero-Commission` module reads LOW confidence everywhere.** Legit:
-  sample commission rate-card product codes don't overlap activation codes (trips step 2) and
-  sample payments are adjacent-period partials (trips step 5). This is
-  the system being honest about ambiguous data, not a bug. Use
-  **`Payment Reconciliation`** for the broader signal — on APDP data it
-  produces a real spread across UNDERPAID / OVERPAID / DISPUTED_ROUNDING
-  / PAID_IN_FULL instead of the mono-bucket picture the simulated
-  path gave.
-- **`Inventory Intelligence` NO_INVOICE_RECORD counts are large** —
-  intentional. The IFS data window doesn't cover every historical
-  purchase, so many activations look "unmatched." The audit module treats
-  this as a data-coverage caveat, not a mismatch.
-- **The chat can be slow** — the Anthropic API is on the hot path and a
+  sample commission rate-card product codes don't overlap activation codes (trips
+  step 2) and sample payments are adjacent-period partials (trips step 5). This
+  is the system being honest about ambiguous data, not a bug.
+- **`Payment Reconciliation` shows two conclusions on the simulated payments**:
+  `UNDERPAID` and `PAID_IN_FULL`. Do not promise the four-way spread; that needs
+  APDP data.
+- **Inventory coverage gaps are large**: intentional. The IFS data window
+  doesn't cover every historical purchase, so many activations look "unmatched."
+  The audit module treats this as a data-coverage caveat, not a mismatch.
+- **Audit evidence depends on saved runs.** A module and month with no run shows
+  "No saved trails for this period". Run the modules for Feb 2026 before the
+  presentation, not during it.
+- **Atlas can be slow.** The Anthropic API is on the hot path and a
   multi-tool answer can take 20–30 seconds. Normal.
 - **Inventory and Payment tables are intentionally paginated.** Use search or
   Next/Previous rather than expecting every dealer row in the DOM at once.
@@ -166,27 +191,28 @@ means read the step-by-step before acting.
 
 ## What to look at first (3-min GM tour)
 
-1. **Overview** — read the Posture band + the new **Current Position**
-   band (Owed / Settled / Outstanding / Exceptions with a Simulated
-   badge) + the Audit Coverage tiles
-2. Change the period to **Feb 2026** if it's not already there
-3. **Payment Intelligence** → **All Payments** sub-tab → click
-   **Statement** on any dealer row → walk the modal:
-   - Position headline (PAID_IN_FULL / UNDERPAID / OVERPAID)
-   - Commission-side card (what we owe them)
-   - Payment-side card with the Simulated badge and deterministic
-     settlement figures matching the Payment tab
-   - Linked audit trails at the bottom
-   - Hit **Download .md** to see the Finance-ready snapshot
-4. **Audit Trails** → **Payment Reconciliation** → **Run** for Feb 2026
-   → note the real spread of conclusions across UNDERPAID / OVERPAID
-   / DISPUTED_ROUNDING / PAID_IN_FULL — then expand one to walk the
-   6-step chain
-5. **Audit Trails** → **Eligibility Window** → **Run** → note that
-   `MIXED_ATTRIBUTION` dominates; expand one and read step 5 to see
-   the attributed root cause
-6. **Inventory Intelligence** → search `hynex` → observe the SKU-alias
-   pattern that the audit module recognises
+1. **Overview**: read the **Financial position** band (Outstanding to partners,
+   Commission owed, Amount settled, Settlement coverage, with the Synthetic
+   payments badge), then **Investigate next** and **Audit evidence**.
+2. Change the period to **Feb 2026**. Outstanding to partners reads
+   NGN 5,246,374.49 across 939 dealer accounts.
+3. **Payments** → **All Payments** → **View evidence** on any dealer row. Walk the
+   account: outstanding, commission owed, amount settled and payment status, then
+   recorded activation evidence. Select **Load saved trail** to show the saved
+   reconciliation chain. Then **Prepare dispute response** → **Compose response**
+   for the Finance-ready draft, and **Download .md**. For Juniper Shore
+   Communications (254048) the draft explains all 6 zero-commission records as
+   the Hynex / Hynex_1 denomination split.
+4. **Audit Trails** → **Payment Reconciliation** for Feb 2026 → note 912
+   `UNDERPAID` and 27 `PAID_IN_FULL`, then **Open evidence** on one trail to
+   walk the 6-step chain.
+5. **Audit Trails** → **Eligibility Window** → note that `MIXED_ATTRIBUTION`
+   dominates; open one trail and read step 5 to see the attributed root cause.
+6. **Inventory** → **Observed excess only** → 12 dealer-product combinations and
+   162 excess units. The top row is Laurel Light Ventures (409091): 164
+   activations against 60 recorded purchases.
+
+Known faults and their workarounds: `docs/REHEARSAL_KNOWN_FAULTS.md`.
 
 ---
 

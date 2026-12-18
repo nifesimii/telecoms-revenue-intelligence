@@ -91,6 +91,13 @@
   .sales-draft-bar { position: sticky; bottom: 0; z-index: 10; display: flex; justify-content: space-between; align-items: center; gap: .75rem; padding: .75rem 1rem; border-radius: .5rem; background: #111827; color: white; }
 }
 
+/* From 1024px every invoice column shows, so the narrow-screen padding keeps the
+   widest amounts and statuses inside the card until there is room for more. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .sales-table thead th, .sales-table tbody th, .sales-table tbody td, .sales-table tfoot th, .sales-table tfoot td { padding-left: .875rem; padding-right: .875rem; }
+  .sales-table .sales-group th { padding-left: .875rem; }
+}
+
 @media (max-width: 639px) {
   .sales-draft-bar { margin: 0 -1rem -1rem; border-radius: 0; }
   .sales-balances .sales-tint { background: transparent; border-right: 0; }

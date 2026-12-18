@@ -31,8 +31,8 @@ async function mockApi(page, { signedInAs = null, reachable = true, configured =
       return route.fulfill({ status: 204, headers: cors });
     }
     if (pathname === '/health') return route.fulfill({ headers: cors, json: { sample_data_mode: true } });
+    if (pathname === '/auth/session') return route.fulfill({ headers: cors, contentType: 'application/json', body: JSON.stringify(state.session ?? null) });
     if (!state.session) return route.fulfill({ status: 401, headers: cors, json: { detail: 'Authentication required.' } });
-    if (pathname === '/auth/session') return route.fulfill({ headers: cors, json: state.session });
     if (state.session.role === 'partner' && pathname.startsWith('/partner-sales/my/')) {
       const own = {
         '/partner-sales/my/reference': { account: { code: state.session.account_code, name: 'River Isle Ventures' }, catalogue: [], max_quantity: 1000000, statuses: ['Submitted'], invoice_statuses: ['Unpaid'], statement_periods: [] },
@@ -66,6 +66,18 @@ test('shows only the login page before sign-in, and identifies the demonstration
   await expect(page.getByLabel('Username')).toBeFocused();
 });
 
+// Against the real API: asking who is signed in must not fail, because Chrome logs
+// every failed request as a console error in front of whoever opens the login page.
+test('the login page leaves the browser console free of errors', async ({ page }) => {
+  const errors = [];
+  page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.goto('/');
+  await expect(login(page)).toBeVisible();
+  await expect(page.getByLabel('Username')).toBeFocused();
+  expect(errors).toEqual([]);
+});
+
 test('an internal user can sign in by keyboard and reach every workspace', async ({ page }) => {
   await mockApi(page);
   await page.goto('/');
@@ -96,6 +108,7 @@ test('a partner sees only their own account and requests nothing internal', asyn
   await expect(main.getByText('No commission statement exists for your account. Its amounts are unavailable, not zero.')).toBeVisible();
   await expect(page.getByText('Signed in as Partner account 296065')).toBeVisible();
   await expect(page.getByText('Synthetic demonstration')).toBeVisible();
+  await expect(page.getByRole('banner')).toContainText('Trade Partner Intelligence Platform');
   await expect(workspaces(page)).toHaveCount(0);
   await expect(page.getByRole('combobox', { name: /Reporting period/ })).toHaveCount(0);
   await expect(main.getByRole('radio')).toHaveCount(0);
