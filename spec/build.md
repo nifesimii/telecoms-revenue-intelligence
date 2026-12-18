@@ -15,9 +15,11 @@ Status marks are prose only: 🟠 ACTIVE · 🔴 PLANNED · 🟢 PROVEN · ⚪ D
 
 <!-- Generated from spec/features/active/ by limen land, limen ticket done and limen board --write. Edit the tickets, not these lines. -->
 
+- `F003-a-full-rehearsal-on-the-hosted-demo-runs-end-to-end-without-a-fault` (🟠 ACTIVE): A full rehearsal on the hosted demo runs end to end without a fault; needs Adam since 2026-12-18: The hosted half of F003 needs the atlas.ledgestack.com logins, which this seat does not have. Will you walk docs/GM_DEMO.md and docs/PARTNER_SALES_REHEARSAL.md on the hosted site yourself after the local slice lands (recommended: the logins stay off this seat), or put the hosted DEMO_LOGINS in a local untracked file for a job to use?
+
 ## NEXT
 
-- `F003-a-full-rehearsal-on-the-hosted-demo-runs-end-to-end-without-a-fault` (PLANNED): last, against the deployed F001.
+- None planned: after F003, hold feature work until the GM presentation sets the direction.
 
 ## PARKED
 
