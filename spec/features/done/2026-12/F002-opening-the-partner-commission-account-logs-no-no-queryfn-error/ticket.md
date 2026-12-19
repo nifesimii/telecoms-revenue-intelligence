@@ -26,5 +26,5 @@ Opening the Partner Commission Account as Finance no longer logs TanStack Query'
 
 ## Notes
 
-- Not reproduced on 2026-12-16. The installed TanStack Query (5.102.3, unchanged since #18 was filed) contains no "No queryFn was passed" text; its only related failure is a `Missing queryFn` query error, which neither TanStack nor the app logs. All three Commission Account queries (`['health']`, `['dealer-statement', …]`, `['commission-detail', …]`) pass a `queryFn`, as does every query sharing those keys. The full acceptance suite (106 tests) and a Finance session on the local app, opening all six commission accounts including the linked 296065, logged no queryFn message. Close #18 as not reproducible; reopen with the exact console text if it returns.
+- Corrected: the first search was wrong. TanStack Query 5.102.3 does log "No queryFn was passed" (`@tanstack/react-query/build/modern/useBaseQuery.js`, development builds). The Payments list evidence badge ran a dealer-verification query without a `queryFn`; commit 37a4603 fixes it and a new acceptance test in `payments.spec.js` covers it. Not verified: that the Commission Account screen in #18 showed the same query.
 
