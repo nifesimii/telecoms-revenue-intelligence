@@ -5,10 +5,13 @@ import { defineConfig } from '@playwright/test';
 // API on its own port, with generated credentials; every other read is fixture-routed
 // in the spec, so no Presto or model provider is needed. One worker, because tests
 // share that server's simulation. Starts its own Vite server and uses the installed
-// Chrome, so no browser download is required.
+// Chrome, so no browser download is required. Where Chrome is absent, set
+// PLAYWRIGHT_CHANNEL= (empty) after `npx playwright install chromium` to use the
+// bundled Chromium instead.
 const port = 5199;
 const apiPort = 8199;
 const origin = `http://localhost:${port}`;
+const channel = process.env.PLAYWRIGHT_CHANNEL ?? 'chrome';
 
 // Workers inherit this, so they know the password the server was started with.
 process.env.ACCEPTANCE_PASSWORD ??= randomBytes(24).toString('base64url');
@@ -19,7 +22,7 @@ export default defineConfig({
   workers: 1,
   use: {
     baseURL: origin,
-    channel: 'chrome',
+    ...(channel ? { channel } : {}),
     headless: true,
   },
   webServer: [

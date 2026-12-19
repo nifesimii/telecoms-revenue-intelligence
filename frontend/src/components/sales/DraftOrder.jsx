@@ -15,6 +15,21 @@ const ORDER_NOTE = 'Submitting sends this order to MTN Finance for review. A sub
 const UNIT_GROUP = { device: 'Devices', card: 'Physical recharge cards' };
 const sameLines = (left, right) => JSON.stringify(left) === JSON.stringify(right);
 
+// Where focus goes once the next state has rendered: set `.current` to an element id.
+// A state change after an await renders in a later task, sometimes after the next
+// animation frame, and the cache can update a render after local state. So the
+// request waits for a render in which its target exists.
+function useFocusAfterRender() {
+  const focusNext = useRef(null);
+  useEffect(() => {
+    const target = focusNext.current && document.getElementById(focusNext.current);
+    if (!target) return;
+    target.focus();
+    focusNext.current = null;
+  });
+  return focusNext;
+}
+
 // `work` is the unsaved draft, kept above this component because the Order tab
 // unmounts. It holds the server copy too, whose token the next change must send.
 export default function DraftOrder({ account, pricing, maxQuantity, work, onWorkChange }) {
@@ -27,15 +42,7 @@ export default function DraftOrder({ account, pricing, maxQuantity, work, onWork
   const [deleted, setDeleted] = useState(false);
   const [creating, setCreating] = useState(false);
   const [createFailed, setCreateFailed] = useState(false);
-  // Where focus goes once the next draft state has rendered. The cache can update a
-  // render after local state, so the request waits until its target exists.
-  const focusNext = useRef(null);
-  useEffect(() => {
-    const target = focusNext.current && document.getElementById(focusNext.current);
-    if (!target) return;
-    target.focus();
-    focusNext.current = null;
-  });
+  const focusNext = useFocusAfterRender();
   const setDraft = (next) => queryClient.setQueryData(salesKeys.ownDraft(), { draft: next });
   const create = async () => {
     setCreating(true);
@@ -160,6 +167,7 @@ function DraftOrderEditor({ draft, account, pricing, maxQuantity, work, onWorkCh
   const { failure, clearFailure, noteFailure } = useActionFailure();
   const quantityInputs = useRef({});
   const linesHeading = useRef(null);
+  const focusNext = useFocusAfterRender();
   const dirty = !sameLines(lines, saved.lines);
   const empty = lines.length === 0;
   const invalidLine = lines.find((line) => pricing.quantityError(line.quantity));
@@ -208,8 +216,8 @@ function DraftOrderEditor({ draft, account, pricing, maxQuantity, work, onWorkCh
       return;
     }
     if (!(await save({ unchanged: true }))) return;
+    focusNext.current = 'sales-order-preview-heading';
     setPreviewing(true);
-    requestAnimationFrame(() => document.getElementById('sales-order-preview-heading')?.focus());
   };
   const remove = async () => {
     clearFailure();

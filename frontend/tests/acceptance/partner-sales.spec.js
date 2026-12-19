@@ -504,7 +504,7 @@ test('partner detail isolates the exact account and keeps obligations apart from
 test('browses invoices in live-read mode through simulation routes alone', async ({ page }) => {
   const { mutations, requests } = await mockApi(page, { health: { sample_data_mode: false }, simulation: MIXED_INVOICE });
   await page.goto('/?view=partner-sales&period=202605');
-  await expect(page.getByRole('status').filter({ hasText: 'Synthetic demonstration' })).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: 'Sample data' })).toBeVisible();
   await page.waitForLoadState('networkidle');
   requests.length = 0;
 
@@ -897,7 +897,7 @@ test('collections stay on their invoice and exact account, and show all recorded
 test('collects in live-read mode through simulation routes alone, and says commission is unaffected', async ({ page }) => {
   const { mutations, requests } = await mockApi(page, { health: { sample_data_mode: false }, simulation: MIXED_INVOICE });
   await page.goto('/?view=partner-sales&period=202605');
-  await expect(page.getByRole('status').filter({ hasText: 'Synthetic demonstration' })).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: 'Sample data' })).toBeVisible();
   await page.waitForLoadState('networkidle');
   requests.length = 0;
 
@@ -1328,7 +1328,7 @@ test('stays fictional and unlinked in live-read mode, and asks live sources noth
   await expect(evidenceLinks(page)).toContainText('reading live data');
   await expect(evidenceLinks(page).getByRole('button')).toHaveCount(0);
   await expect(commissionAccount(page).getByText('Commission here is what MTN would owe the partner.', { exact: false })).toBeVisible();
-  await expect(page.getByText('Synthetic demonstration')).toBeVisible();
+  await expect(page.getByText('Sample data', { exact: true })).toBeVisible();
   await expect(page.getByText('Live Presto')).toHaveCount(0);
   expect(requests.filter((path) => path.startsWith('/dealers') || path.startsWith('/commissions') || path.includes('chat'))).toEqual([]);
   expect(mutations).toEqual([]);
@@ -1762,8 +1762,9 @@ const expectStatementUnchanged = async (page) => {
   await expect(commissionAccount(page).getByText('SIM-PAY')).toHaveCount(0);
 };
 const expectFictional = async (page) => {
-  await expect(page.getByRole('status').filter({ hasText: 'Synthetic demonstration' })).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: 'Sample data' })).toBeVisible();
   await expect(page.getByText('Live Presto')).toHaveCount(0);
+  await expect(page.getByRole('banner')).not.toContainText(/demonstration/i);
   await expect(workspace(page).getByRole('button', { name: /offset|net balance|from commission|reserve|stock/i })).toHaveCount(0);
   await expect(workspace(page).getByText(/net balance|commission wallet|reserved stock|available stock/i)).toHaveCount(0);
 };
@@ -1840,7 +1841,7 @@ async function runPresentation(page, browser, act, keyboard = false) {
   for (const name of ['Explain activation commission', 'Explain subscription commission', 'Explain settlement']) {
     await act(page, explanationLink(page, name));
     await expect(page.getByText(`Opened from the Partner Sales simulation for exact account 296065, May 2026.`)).toBeVisible();
-    await expect(page.getByText('This workspace shows existing evidence, not the fictional statement.')).toBeVisible();
+    await expect(page.getByText("This workspace shows existing evidence, not the simulation's statement.")).toBeVisible();
     await expect(page.getByRole('combobox', { name: /Reporting period/ }).first()).toHaveValue('202605');
     // The explanation takes focus once its detail opens, so let that land first.
     await expect(page.getByRole('main').locator(':focus')).toHaveCount(1);

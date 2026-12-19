@@ -1,5 +1,7 @@
 ---
 opened: 2026-12-16
+needs-adam: "The hosted half of F003 needs the atlas.ledgestack.com logins, which this seat does not have. Will you walk docs/GM_DEMO.md and docs/PARTNER_SALES_REHEARSAL.md on the hosted site yourself after the local slice lands (recommended: the logins stay off this seat), or put the hosted DEMO_LOGINS in a local untracked file for a job to use?"
+needs-adam-on: 2026-12-18
 ---
 
 # F003 · A full rehearsal on the hosted demo runs end to end without a fault
@@ -27,3 +29,6 @@ Someone can present the whole platform to the GM on `atlas.ledgestack.com` witho
 - A short list of known faults and their workarounds is kept beside the rehearsal script, or the list is empty.
 
 ## Notes
+
+- The local rehearsal comes first, on sample data with Playwright, because this seat has no hosted logins, no Anthropic key and no browser. The hosted walk follows it.
+- Open: `docs/PARTNER_SALES_REHEARSAL.md` still says the screens call the records fictional, which ADR 0003 removed.

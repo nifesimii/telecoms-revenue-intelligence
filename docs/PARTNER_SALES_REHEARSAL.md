@@ -16,7 +16,10 @@ uvicorn backend.main:app        # http://localhost:8000
 npm --prefix frontend run dev   # http://localhost:5173
 ```
 
-The login page and both signed-in views should say the records are fictional.
+Nothing on screen calls the records fictional ([ADR 0003](adr/0003-demo-without-fictional-labels.md)),
+so tell the audience. The login page carries no notice. Both signed-in headers show
+**Sample data**, and Finance's Partner Sales page says **Simulation, separate
+from recorded evidence**.
 
 ### Two separate browser contexts
 
@@ -28,7 +31,7 @@ contexts, side by side:
 
 - **Finance window:** a normal window. Open
   `http://localhost:5173/?view=partner-sales&period=202605` and sign in with the internal
-  login from `DEMO_LOGINS`. The header shows **Synthetic demonstration** and **May 2026**.
+  login from `DEMO_LOGINS`. The header shows **Sample data** and **May 2026**.
 - **Partner window:** a private (incognito) window, or a second browser profile. Sign in as
   **partner-296065**. The header shows **Partner account 296065**.
 
@@ -51,9 +54,9 @@ Finance works across three tabs: **Orders to review**, **Invoices** and **Partne
 | # | Window | Do | Expect |
 | --- | --- | --- | --- |
 | 1 | Finance | **Reset simulation**, then **Reset to starting point**. Open **Invoices**, then return to **Orders to review** | Notice says 3 example invoices in May 2026 and the next invoice will be SIM-INV-0004. 3 matching invoices: Paid, Partially paid and Unpaid, with NGN 180,000.00 outstanding. Order SIM-ORD-0001 awaits review. |
-| 2 | Partner | Refresh, then **Start a draft order**. Open **My orders**, **Invoices** and **Commission**, then return to **Order** | No orders or invoices yet. An empty draft order for River Isle Ventures · Account 296065. Commission account for June 2026 closes at NGN 1,418,759.61. |
+| 2 | Partner | Refresh, then **Start a draft order**. Open **My orders**, **Invoices** and **Commission**, then return to **Order** | No orders or invoices yet. An empty draft for **Account 296065, River Isle Ventures**: No lines yet. The header shows NGN 1,418,759.61 closing commission outstanding for Jun 2026. |
 | 3 | Partner | Add **FBB-5G-ROUTER**, quantity 2. Add **RCC-0100**, quantity 100. **Preview order**, then **Submit order**. Open **My orders** | Lines NGN 100,000.00 and NGN 10,000.00, total NGN 110,000.00. The order is listed as SIM-ORD-0002, Submitted. |
-| 4 | Finance | Refresh the page, then **Review** SIM-ORD-0002 | The order for River Isle Ventures · Account 296065, total NGN 110,000.00, with issue date 31 May 2026. |
+| 4 | Finance | Refresh the page, then **Review** SIM-ORD-0002 | Order review for River Isle Ventures, SIM-ORD-0002 · Account 296065, total NGN 110,000.00, with issue date 31 May 2026. |
 | 5 | Finance | Enter a due date, then **Issue invoice** | Invoice SIM-INV-0004 from partner order SIM-ORD-0002. Status Unpaid. Outstanding NGN 110,000.00. |
 | 6 | Partner | Refresh. Open **My orders**, then **Invoices**, then SIM-INV-0004 | SIM-ORD-0002 is Issued. **Invoices** lists SIM-INV-0004, Unpaid, NGN 110,000.00 outstanding. Opening it shows no payment control. |
 | 7 | Finance | On the open invoice, record a collection of **40000** | Recorded SIM-PAY-0003. Status Partially paid. Outstanding NGN 70,000.00. |
@@ -62,7 +65,7 @@ Finance works across three tabs: **Orders to review**, **Invoices** and **Partne
 | 10 | Partner | Refresh, open **Invoices**, then SIM-INV-0004. Open **Commission** and choose **May 2026** | Paid, with both collections. Commission opening NGN 250,000.00, closing NGN 822,582.53, as before the order: invoices never change commission. No explanation links. |
 | 11 | Finance | On the open invoice, **View all purchase obligations**, then **View commission account** | Obligations list only SIM-INV-0004. Opening NGN 250,000.00, earnings NGN 954,922.38, settlements NGN 382,339.85, closing NGN 822,582.53. |
 | 12 | Finance | **Explain activation commission**, then **Return to Partner Sales** | Commission opens on account 296065, May 2026, with a banner saying it was opened from the simulation. Returning shows the same statement, with focus back on the link. |
-| 13 | Optional, new private window | Sign in as **partner-353072**. Open **Invoices**, **My orders** and **Commission** | A same-named account sees no orders or invoices, and only its own May 2026 statement. |
+| 13 | Optional, new private window | Sign in as **partner-353072**. Open **Invoices**, **My orders** and **Commission** | A same-named account sees no orders or invoices, and only its own May 2026 statement. Its closing balance reads Unavailable, because its opening balance has no evidence. |
 | 14 | Finance | Use the **Back to** buttons until the tabs return, then **Reset simulation** and **Reset to starting point** | Back to the state after step 1. Partners have no reset control. |
 | 15 | Partner | Refresh. Open **My orders** and **Invoices**, then return to **Order** | No orders, invoices or draft: the seed, for every partner. The next run gives the same references and amounts. |
 
@@ -83,6 +86,9 @@ order again.
   so they never touch account 296065.
 
 ## If something goes wrong
+
+Faults found in rehearsal, and their workarounds, are in
+[REHEARSAL_KNOWN_FAULTS.md](REHEARSAL_KNOWN_FAULTS.md).
 
 | You see | Meaning | Do |
 | --- | --- | --- |
@@ -109,6 +115,9 @@ fictional statement: statements hold no invoice or collection data, so nothing i
 ```sh
 npm --prefix frontend run test:acceptance
 ```
+
+Without an installed Chrome, run `npx --prefix frontend playwright install chromium` once
+and prefix the command with `PLAYWRIGHT_CHANNEL=` (empty).
 
 `frontend/tests/acceptance/order-review.spec.js` runs the two-login story in separate
 browser contexts against the real sample-mode API: the full order-to-paid example, a

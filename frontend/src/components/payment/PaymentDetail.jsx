@@ -1,9 +1,10 @@
 import { commissionTerminology } from '../../lib/commissionTerminology.js';
 import useQuery from '../../hooks/useWorkspaceQuery.js';
 import { useEffect, useRef, useState } from 'react';
-import { getPaymentAccount, getDealerVerification, getAuditTrail } from '../../api/client.js';
+import { getPaymentAccount, getAuditTrail } from '../../api/client.js';
 import { formatPeriod } from '../../lib/format.js';
 import { money, statusLabel, findingLabel } from './paymentPresentation.js';
+import { dealerVerificationQuery } from './dealerVerificationQuery.js';
 import CommissionAssistant from '../commission/CommissionAssistant.jsx';
 import DisputeDraftModal from './DisputeDraftModal.jsx';
 
@@ -23,7 +24,7 @@ export default function PaymentDetail({ dealerId, period, comparison, onBack, on
   }
   const [dispute, setDispute] = useState(false);
   const query = useQuery({ queryKey: ['payment-account', period, dealerId], queryFn: ({ signal }) => getPaymentAccount(dealerId, period, signal) });
-  const evidence = useQuery({ queryKey: ['dealer-verification', period, dealerId], queryFn: () => getDealerVerification(dealerId, period), retry: false });
+  const evidence = useQuery(dealerVerificationQuery(dealerId, period));
   const account = query.data?.account;
   useEffect(() => { heading.current?.focus(); }, []);
   const navigate = (view) => onNavigate?.(view, { dealer_id: dealerId, search: dealerId, mon_period: period, prior_period: comparison });

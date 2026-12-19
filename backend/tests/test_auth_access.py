@@ -52,7 +52,7 @@ def test_every_access_classification_names_a_route():
 
 def test_only_the_expected_routes_are_open():
     open_paths = {path for path, level in access.ROUTE_ACCESS.items() if level is access.Access.OPEN}
-    assert open_paths == {"/health", "/auth/login", "/auth/logout"}
+    assert open_paths == {"/health", "/auth/login", "/auth/logout", "/auth/session"}
 
 
 @pytest.mark.parametrize("method,path", INTERNAL_OPERATIONS)
@@ -138,13 +138,25 @@ def test_session_cookie_is_secure_on_hosted_deployments(demo_logins, monkeypatch
     assert "secure" in response.headers["set-cookie"].lower()
 
 
+def assert_nobody_signed_in(client: TestClient) -> None:
+    # A successful answer, so the login page leaves no failed request in the console.
+    response = client.get("/auth/session")
+    assert response.status_code == 200
+    assert response.json() is None
+    assert client.get("/periods").status_code == 401
+
+
+def test_nobody_is_signed_in_before_login():
+    assert_nobody_signed_in(anonymous())
+
+
 def test_session_survives_new_requests_until_sign_out(demo_logins):
     client = signed_in(demo_logins["finance"])
     assert client.get("/auth/session").status_code == 200
     assert client.get("/auth/session").status_code == 200
     assert client.post("/auth/logout").status_code == 204
     assert session.COOKIE_NAME not in client.cookies
-    assert client.get("/auth/session").status_code == 401
+    assert_nobody_signed_in(client)
 
 
 def test_tampered_session_is_refused(demo_logins):
@@ -153,16 +165,16 @@ def test_tampered_session_is_refused(demo_logins):
     forged = session.issue_token(session.Principal("finance", "internal")).split(".")[0]
     client.cookies.clear()
     client.cookies.set(session.COOKIE_NAME, f"{forged}.{signature}")
-    assert client.get("/auth/session").status_code == 401
+    assert_nobody_signed_in(client)
     client.cookies.clear()
     client.cookies.set(session.COOKIE_NAME, payload)
-    assert client.get("/auth/session").status_code == 401
+    assert_nobody_signed_in(client)
 
 
 def test_expired_session_is_refused():
     client = anonymous()
     client.cookies.set(session.COOKIE_NAME, session.issue_token(session.Principal("finance", "internal"), lifetime_seconds=-1))
-    assert client.get("/auth/session").status_code == 401
+    assert_nobody_signed_in(client)
 
 
 def test_session_signed_with_another_secret_is_refused(monkeypatch):
@@ -170,7 +182,7 @@ def test_session_signed_with_another_secret_is_refused(monkeypatch):
     monkeypatch.setattr(config, "DEMO_SESSION_SECRET", "a-different-secret")
     client = anonymous()
     client.cookies.set(session.COOKIE_NAME, token)
-    assert client.get("/auth/session").status_code == 401
+    assert_nobody_signed_in(client)
 
 
 @pytest.mark.parametrize("logins,secret", [("", "secret"), ("not json", "secret"), ('[{"username": "x"}]', "secret"), ('[]', "secret")])

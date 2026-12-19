@@ -1,5 +1,6 @@
 ---
 opened: 2026-12-16
+landed: 2026-12-16
 ---
 
 # F001 · The demo-prep changes are committed and live on atlas.ledgestack.com

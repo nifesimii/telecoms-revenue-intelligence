@@ -47,6 +47,12 @@ def logout(response: Response) -> None:
     response.delete_cookie(session.COOKIE_NAME, httponly=True, samesite="lax", secure=config.HOSTED_DEPLOYMENT)
 
 
-@router.get("/session", response_model=SessionResponse)
-def current_session(request: Request) -> dict:
-    return asdict(access.current_principal(request))
+@router.get("/session", response_model=SessionResponse | None)
+def current_session(request: Request) -> dict | None:
+    """Who is signed in. Null when nobody is, or the session expired or is not valid.
+
+    The login page asks this before anyone signs in, so a refusal here would put a
+    failed request in every visitor's browser console.
+    """
+    principal = access.current_principal(request)
+    return asdict(principal) if principal else None
